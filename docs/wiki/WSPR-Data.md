@@ -137,35 +137,6 @@ WSPR operates in specific frequency windows within amateur bands:
 | 6m | 50.293.0 MHz | 50.293.000 - 50.293.206 |
 | 2m | 144.489.0 MHz | 144.489.000 - 144.489.206 |
 
-## Space Weather Data
-
-WSPR.live also provides space weather data that affects HF propagation.
-
-### Kp Index
-
-The Kp index measures geomagnetic activity on a 0-9 scale:
-
-| Kp | Condition | HF Effect |
-|----|-----------|-----------|
-| 0-2 | Quiet | Normal propagation |
-| 3-4 | Unsettled | Slightly degraded |
-| 5 | Minor storm | Polar path absorption |
-| 6-7 | Moderate storm | Significant degradation |
-| 8-9 | Severe storm | HF blackouts possible |
-
-### Ap Index
-
-The Ap index is a daily average of geomagnetic activity:
-- **< 10:** Quiet
-- **10-20:** Unsettled
-- **> 30:** Active/Disturbed
-
-### Sunspot Count
-
-The International Sunspot Number (ISN) correlates with solar activity:
-- **Higher sunspots:** Better high-band propagation (10m, 12m, 15m)
-- **Lower sunspots:** Better low-band propagation (40m, 80m, 160m)
-
 ## Direction Modes
 
 ### RX Mode
@@ -190,7 +161,7 @@ wspr-ha-bridge queries the WSPR.live ClickHouse database:
 - **Real-time updates** (2-3 minute delay)
 - **SQL query interface** via HTTP
 - **Rate limit:** 20 queries/minute (bridge uses ~0.4/min)
-- **Tables:** `rx` (spots), `weather_kp_ap`, `weather_eisn`
+- **Table:** `rx` (spots)
 
 ### Query Optimization
 

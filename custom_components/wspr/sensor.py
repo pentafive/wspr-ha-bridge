@@ -205,38 +205,6 @@ SENSOR_DESCRIPTIONS: tuple[WSPRSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda data: data.global_stats.avg_distance_km,
     ),
-    # Space weather
-    WSPRSensorEntityDescription(
-        key="kp_index",
-        name="Kp Index",
-        icon="mdi:weather-sunny-alert",
-        state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda data: data.weather.kp_index,
-        attr_fn=lambda data: {
-            "description": "Geomagnetic activity (0-9 scale)",
-            "status": "quiet" if data.weather.kp_index < 4 else "active" if data.weather.kp_index < 6 else "storm",
-        },
-    ),
-    WSPRSensorEntityDescription(
-        key="ap_index",
-        name="Ap Index",
-        icon="mdi:magnet",
-        state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda data: data.weather.ap_index,
-        attr_fn=lambda data: {
-            "description": "Daily geomagnetic activity",
-        },
-    ),
-    WSPRSensorEntityDescription(
-        key="sunspot_count",
-        name="Sunspot Count",
-        icon="mdi:white-balance-sunny",
-        state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda data: data.weather.sunspot_count,
-        attr_fn=lambda data: {
-            "description": "International Sunspot Number (ISN)",
-        },
-    ),
 )
 
 

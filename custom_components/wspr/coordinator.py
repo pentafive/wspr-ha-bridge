@@ -23,12 +23,10 @@ from .const import (
     CONF_COUNTRY_BLOCK,
     CONF_DIRECTION,
     CONF_ENABLE_GLOBAL_STATS,
-    CONF_ENABLE_WEATHER,
     CONF_MAX_DISTANCE,
     CONF_MIN_DISTANCE,
     CONF_POLL_INTERVAL,
     DEFAULT_ENABLE_GLOBAL_STATS,
-    DEFAULT_ENABLE_WEATHER,
     DEFAULT_POLL_INTERVAL,
     DEFAULT_SPOT_TTL,
     DEFAULT_STATS_WINDOW,
@@ -96,15 +94,6 @@ class GlobalStats:
     avg_distance_km: float = 0.0
     most_active_band: str = "Unknown"
     most_active_mode: str = "Unknown"
-
-
-@dataclass
-class WeatherData:
-    """Space weather data from WSPR.live."""
-
-    kp_index: float = 0.0
-    ap_index: int = 0
-    sunspot_count: int = 0
 
 
 @dataclass
@@ -178,9 +167,6 @@ class WSPRData:
     # Global network stats
     global_stats: GlobalStats = field(default_factory=GlobalStats)
 
-    # Space weather
-    weather: WeatherData = field(default_factory=WeatherData)
-
 
 class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
     """Coordinator for WSPR data."""
@@ -207,7 +193,6 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
         self._country_allow = {c.upper() for c in entry.options.get(CONF_COUNTRY_ALLOW, [])}
         self._country_block = {c.upper() for c in entry.options.get(CONF_COUNTRY_BLOCK, [])}
         self._enable_global_stats = entry.options.get(CONF_ENABLE_GLOBAL_STATS, DEFAULT_ENABLE_GLOBAL_STATS)
-        self._enable_weather = entry.options.get(CONF_ENABLE_WEATHER, DEFAULT_ENABLE_WEATHER)
 
         self._spots: list[SpotData] = []
         self._seen_spots: dict[tuple, float] = {}  # Deduplication cache
@@ -218,7 +203,6 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
         self._last_global_poll_time: float = 0
         self._startup_time = time.time()
         self._global_stats = GlobalStats()
-        self._weather_data = WeatherData()
 
         self.data = WSPRData()
 
@@ -241,12 +225,10 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
             await self._fetch_spots()
             self._last_poll_time = now
 
-        # Fetch global stats and weather less frequently (every 5 min)
+        # Fetch global stats less frequently (every 5 min)
         if now - self._last_global_poll_time >= 300:
             if self._enable_global_stats:
                 await self._fetch_global_stats()
-            if self._enable_weather:
-                await self._fetch_weather()
             self._last_global_poll_time = now
 
         # Always recalculate statistics
@@ -401,48 +383,6 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
 
         except Exception as err:
             _LOGGER.warning("Failed to fetch global stats: %s", err)
-
-    async def _fetch_weather(self) -> None:
-        """Fetch space weather data from WSPR.live."""
-        try:
-            url = WSPR_LIVE_URL
-
-            # Query Kp and Ap indices
-            query_kp = "SELECT Kp, ap FROM weather_kp_ap ORDER BY time DESC LIMIT 1 FORMAT JSON"
-            params_kp = {"query": query_kp}
-
-            async with aiohttp.ClientSession() as session:
-                async with session.get(url, params=params_kp, timeout=aiohttp.ClientTimeout(total=30)) as response:
-                    response.raise_for_status()
-                    data_kp = await response.json()
-
-            rows_kp = data_kp.get("data", [])
-            if rows_kp:
-                row_kp = rows_kp[0]
-                self._weather_data.kp_index = float(row_kp.get("Kp", 0))
-                self._weather_data.ap_index = int(row_kp.get("ap", 0))
-
-            # Query sunspot count
-            query_sun = "SELECT spotcount FROM weather_eisn ORDER BY time DESC LIMIT 1 FORMAT JSON"
-            params_sun = {"query": query_sun}
-
-            async with aiohttp.ClientSession() as session:
-                async with session.get(url, params=params_sun, timeout=aiohttp.ClientTimeout(total=30)) as response:
-                    response.raise_for_status()
-                    data_sun = await response.json()
-
-            rows_sun = data_sun.get("data", [])
-            if rows_sun:
-                row_sun = rows_sun[0]
-                self._weather_data.sunspot_count = int(row_sun.get("spotcount", 0))
-
-            _LOGGER.debug("Fetched weather: Kp=%.1f, Ap=%d, Sunspots=%d",
-                         self._weather_data.kp_index,
-                         self._weather_data.ap_index,
-                         self._weather_data.sunspot_count)
-
-        except Exception as err:
-            _LOGGER.warning("Failed to fetch weather data: %s", err)
 
     def _is_duplicate(self, spot: SpotData) -> bool:
         """Check if spot is duplicate."""
@@ -670,5 +610,4 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
             dx_ratio=round(dx_ratio, 1),
             propagation_score=propagation_score,
             global_stats=self._global_stats,
-            weather=self._weather_data,
         )

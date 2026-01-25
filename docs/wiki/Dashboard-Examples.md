@@ -13,7 +13,6 @@ python3 generate_dashboard.py W1ABC -o my-dashboard.yaml
 
 Options:
 - `--no-global` - Exclude global network statistics
-- `--no-weather` - Exclude space weather section
 - `--no-bands` - Exclude per-band breakdown
 
 See [`examples/dashboards/README.md`](../../examples/dashboards/README.md) for full documentation.
@@ -23,7 +22,6 @@ See [`examples/dashboards/README.md`](../../examples/dashboards/README.md) for f
 **Quick Links:**
 - [Basic Cards](#basic-cards)
 - [Activity & Propagation](#activity--propagation)
-- [Space Weather Cards](#space-weather-cards)
 - [Global Network Cards](#global-network-cards)
 - [Per-Band Statistics](#per-band-statistics)
 - [Health Monitoring](#health-monitoring)
@@ -209,81 +207,6 @@ cards:
       yellow: 200
       red: 0
 ```
-
----
-
-## Space Weather Cards
-
-### Space Weather Overview
-
-```yaml
-type: entities
-title: Space Weather
-entities:
-  - entity: sensor.wspr_w1abc_kp_index
-    name: Kp Index
-  - entity: sensor.wspr_w1abc_ap_index
-    name: Ap Index
-  - entity: sensor.wspr_w1abc_sunspot_count
-    name: Sunspot Count
-```
-
-### Space Weather with Icons
-
-```yaml
-type: horizontal-stack
-cards:
-  - type: custom:mushroom-entity-card
-    entity: sensor.wspr_w1abc_kp_index
-    name: Kp Index
-    icon: mdi:weather-sunny-alert
-    icon_color: >-
-      {{ 'green' if states('sensor.wspr_w1abc_kp_index') | float < 4
-         else 'orange' if states('sensor.wspr_w1abc_kp_index') | float < 6
-         else 'red' }}
-  - type: custom:mushroom-entity-card
-    entity: sensor.wspr_w1abc_sunspot_count
-    name: Sunspots
-    icon: mdi:white-balance-sunny
-    icon_color: orange
-  - type: custom:mushroom-entity-card
-    entity: sensor.wspr_w1abc_ap_index
-    name: Ap Index
-    icon: mdi:magnet
-    icon_color: purple
-```
-
-### Kp Index History
-
-```yaml
-type: custom:mini-graph-card
-name: Kp Index (24h)
-entities:
-  - entity: sensor.wspr_w1abc_kp_index
-    color: "#ff9800"
-hours_to_show: 24
-points_per_hour: 2
-line_width: 2
-color_thresholds:
-  - value: 0
-    color: "#4caf50"
-  - value: 4
-    color: "#ffc107"
-  - value: 6
-    color: "#f44336"
-show:
-  labels: true
-  state: true
-```
-
-### Space Weather Interpretation
-
-| Kp Index | Condition | HF Propagation |
-|----------|-----------|----------------|
-| 0-2 | Quiet | Normal/Good |
-| 3-4 | Unsettled | Slightly degraded |
-| 5-6 | Active/Storm | Degraded, polar absorption |
-| 7-9 | Major Storm | Severely degraded, blackouts |
 
 ---
 
@@ -508,22 +431,6 @@ automation:
           message: "{{ states('sensor.wspr_w1abc_10m_spots') }} spots on 10m"
 ```
 
-### Geomagnetic Storm Alert
-
-```yaml
-automation:
-  - alias: "WSPR Geomagnetic Storm"
-    trigger:
-      - platform: numeric_state
-        entity_id: sensor.wspr_w1abc_kp_index
-        above: 5
-    action:
-      - service: notify.mobile_app
-        data:
-          title: "Geomagnetic Storm!"
-          message: "Kp index is {{ states('sensor.wspr_w1abc_kp_index') }} - expect HF propagation disruption"
-```
-
 ---
 
 ## Entity Naming
@@ -544,8 +451,6 @@ Entity IDs follow this pattern:
 | Max Distance | `sensor.wspr_w1abc_max_distance` |
 | Avg SNR | `sensor.wspr_w1abc_average_snr` |
 | Avg Power (Watts) | `sensor.wspr_w1abc_average_tx_power_watts` |
-| Kp Index | `sensor.wspr_w1abc_kp_index` |
-| Sunspot Count | `sensor.wspr_w1abc_sunspot_count` |
 | Global Spots | `sensor.wspr_w1abc_global_spots_15m` |
 | 20m Band Spots | `sensor.wspr_w1abc_20m_spots` |
 | Feed Status | `sensor.wspr_w1abc_feed_status` |

@@ -25,13 +25,11 @@ from .const import (
     CONF_COUNTRY_BLOCK,
     CONF_DIRECTION,
     CONF_ENABLE_GLOBAL_STATS,
-    CONF_ENABLE_WEATHER,
     CONF_MAX_DISTANCE,
     CONF_MIN_DISTANCE,
     CONF_POLL_INTERVAL,
     DEFAULT_DIRECTION,
     DEFAULT_ENABLE_GLOBAL_STATS,
-    DEFAULT_ENABLE_WEATHER,
     DEFAULT_POLL_INTERVAL,
     DIRECTION_DUAL,
     DIRECTION_RX,
@@ -209,10 +207,6 @@ class WSPROptionsFlow(OptionsFlow):
                     vol.Optional(
                         CONF_ENABLE_GLOBAL_STATS,
                         default=options.get(CONF_ENABLE_GLOBAL_STATS, DEFAULT_ENABLE_GLOBAL_STATS),
-                    ): bool,
-                    vol.Optional(
-                        CONF_ENABLE_WEATHER,
-                        default=options.get(CONF_ENABLE_WEATHER, DEFAULT_ENABLE_WEATHER),
                     ): bool,
                 }
             ),

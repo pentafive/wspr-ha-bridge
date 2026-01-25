@@ -178,21 +178,19 @@ Check your options:
 3. **Verify callsign activity:**
    Check WSPR.live directly for your callsign
 
-### Global Stats or Weather Sensors Missing
+### Global Stats Sensors Missing
 
 **Causes:**
 - Feature disabled in options
-- WSPR.live weather tables unavailable
 
 **Solutions:**
 
 1. **Check options:**
    Settings > Devices & Services > WSPR > Configure
    - Enable Global Network Statistics: On
-   - Enable Space Weather Data: On
 
 2. **Check logs:**
-   Weather data queries may fail silently - check logs for warnings
+   Look for any query errors related to global statistics
 
 ### Per-Band Sensors Show Zero
 
@@ -213,7 +211,6 @@ Check your options:
 
 2. **Disable unused features:**
    - Turn off global stats if not needed
-   - Turn off weather if not needed
 
 ### Slow Dashboard
 
@@ -263,7 +260,7 @@ Debug output includes:
 | `WSPR.live timeout` | Network issue | Check connectivity |
 | `Duplicate spot` | Dedup working | None, expected |
 | `Failed to fetch` | Query failed | Check WSPR.live status |
-| `Failed to fetch global stats` | Weather query failed | Check WSPR.live |
+| `Failed to fetch global stats` | Global query failed | Check WSPR.live |
 
 ---
 

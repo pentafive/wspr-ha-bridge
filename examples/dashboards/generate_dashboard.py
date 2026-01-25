@@ -9,7 +9,6 @@ Usage:
     python generate_dashboard.py W1ABC                    # Single callsign
     python generate_dashboard.py W1ABC K2DEF              # Two callsigns (comparison)
     python generate_dashboard.py W1ABC --no-global        # Without global stats
-    python generate_dashboard.py W1ABC --no-weather       # Without space weather
     python generate_dashboard.py W1ABC -o dashboard.yaml  # Save to file
 
 Requirements:
@@ -58,16 +57,6 @@ def generate_callsign_section(callsign: str, color: str) -> str:
 def generate_band_breakdown(callsign: str) -> str:
     """Generate per-band breakdown section using template."""
     template = load_template("band-breakdown")
-    return substitute(
-        template,
-        CALLSIGN=callsign.upper(),
-        CALL_LOWER=callsign.lower(),
-    )
-
-
-def generate_weather_section(callsign: str) -> str:
-    """Generate space weather section using template."""
-    template = load_template("weather-section")
     return substitute(
         template,
         CALLSIGN=callsign.upper(),
@@ -133,7 +122,6 @@ def generate_badges(callsigns: list[str]) -> str:
 def generate_dashboard(
     callsigns: list[str],
     include_global: bool = True,
-    include_weather: bool = True,
     include_bands: bool = True,
 ) -> str:
     """Generate complete dashboard YAML using templates."""
@@ -143,7 +131,7 @@ def generate_dashboard(
 
     # Determine column layout
     num_cols = len(callsigns)
-    if include_global or include_weather:
+    if include_global:
         num_cols += 1
     num_cols = min(num_cols, 3)  # Max 3 columns
 
@@ -161,10 +149,6 @@ def generate_dashboard(
     for i, callsign in enumerate(callsigns):
         color = COLORS[i % len(COLORS)]
         sections.append(generate_callsign_section(callsign, color))
-
-    # Add space weather section (only for first callsign since data is global)
-    if include_weather:
-        sections.append(generate_weather_section(callsigns[0]))
 
     # Add global network section (only for first callsign since data is global)
     if include_global:
@@ -195,7 +179,6 @@ Examples:
   %(prog)s W1ABC                     Single callsign dashboard
   %(prog)s W1ABC K2DEF               Two callsign comparison
   %(prog)s W1ABC --no-global         Without global network stats
-  %(prog)s W1ABC --no-weather        Without space weather
   %(prog)s W1ABC -o my-dashboard.yaml  Save to file
 
 Requirements:
@@ -212,11 +195,6 @@ Requirements:
         "--no-global",
         action="store_true",
         help="Exclude global network statistics",
-    )
-    parser.add_argument(
-        "--no-weather",
-        action="store_true",
-        help="Exclude space weather section",
     )
     parser.add_argument(
         "--no-bands",
@@ -239,7 +217,6 @@ Requirements:
         dashboard = generate_dashboard(
             callsigns=args.callsigns,
             include_global=not args.no_global,
-            include_weather=not args.no_weather,
             include_bands=not args.no_bands,
         )
     except FileNotFoundError as e:

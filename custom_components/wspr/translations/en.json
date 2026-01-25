@@ -37,8 +37,7 @@
           "callsign_block": "Callsign Block List",
           "country_allow": "Country Allow List",
           "country_block": "Country Block List",
-          "enable_global_stats": "Enable Global Network Statistics",
-          "enable_weather": "Enable Space Weather Data"
+          "enable_global_stats": "Enable Global Network Statistics"
         },
         "data_description": {
           "poll_interval": "How often to fetch data from WSPR.live (60-600 seconds)",
@@ -49,8 +48,7 @@
           "callsign_block": "Comma-separated list of callsigns to exclude",
           "country_allow": "Comma-separated country codes to include (e.g., US, DE, JA)",
           "country_block": "Comma-separated country codes to exclude",
-          "enable_global_stats": "Fetch global WSPR network statistics",
-          "enable_weather": "Fetch space weather data (Kp, Ap, Sunspots)"
+          "enable_global_stats": "Fetch global WSPR network statistics"
         }
       }
     }
@@ -116,15 +114,6 @@
       },
       "global_avg_distance": {
         "name": "Global Avg Distance"
-      },
-      "kp_index": {
-        "name": "Kp Index"
-      },
-      "ap_index": {
-        "name": "Ap Index"
-      },
-      "sunspot_count": {
-        "name": "Sunspot Count"
       }
     }
   }

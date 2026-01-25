@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-01-25
+
+### Removed
+
+**Space Weather Sensors**
+- Kp Index, Ap Index, Sunspot Count sensors removed
+- WSPR.live ClickHouse database does not have weather tables (`weather_kp_ap`, `weather_eisn`)
+- For space weather data, use a dedicated Home Assistant integration (e.g., Space Weather from HACS)
+
+### Changed
+
+- Updated dashboard generator (removed `--no-weather` option)
+- Updated documentation to remove space weather references
+- Sensor count reduced from 95+ to ~90 sensors
+
+---
+
 ## [1.0.0] - 2026-01-25
 
 ### Added
@@ -13,7 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **HACS Integration** - Native Home Assistant custom component with ConfigFlow UI
 - **Docker Container** - External bridge with MQTT publishing for advanced users
 
-**95+ Sensors**
+**90+ Sensors**
 
 *Activity Sensors:*
 - Total Spots, Unique Stations, Spots/Hour, Spots (Last Hour)
@@ -27,11 +44,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Global Max/Avg Distance
 - Unique Transmitters, Unique Receivers
 - Network-wide Most Active Band/Mode
-
-*Space Weather Sensors:*
-- Kp Index (geomagnetic activity, 0-9 scale)
-- Ap Index (daily geomagnetic activity)
-- Sunspot Count (International Sunspot Number)
 
 *Per-Band Sensors (11 bands × 5 metrics = 55 sensors):*
 - Bands: 160m, 80m, 60m, 40m, 30m, 20m, 17m, 15m, 12m, 10m, 6m
@@ -56,7 +68,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CLI tool to generate customized Lovelace dashboards
 - Template-based YAML generation
 - Support for single or dual callsign comparison views
-- Optional sections: global stats, space weather, per-band breakdown
+- Optional sections: global stats, per-band breakdown
 
 **Documentation**
 - Comprehensive wiki with Dashboard Examples, WSPR Data Guide, Troubleshooting
@@ -79,5 +91,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 | Latency | Sub-second | 2-3 minutes |
 | Modes | FT8, FT4, CW, etc. | WSPR, FST4W |
 | Extra Data | — | Power (dBm/W), drift |
-| Space Weather | — | Kp, Ap, Sunspots |
 | Deployment | HACS + Docker | HACS + Docker |

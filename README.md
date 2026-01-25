@@ -16,7 +16,6 @@ Bridge WSPR (Weak Signal Propagation Reporter) spot data from [WSPR.live](https:
 - **Dual deployment** - Install via HACS (native integration) or Docker (external bridge)
 - **Rich statistics** - Per-band metrics, distance stats, propagation scores
 - **Global network stats** - Network-wide activity and max distances
-- **Space weather data** - Kp index, Ap index, and sunspot count from WSPR.live
 - **Mode tracking** - WSPR-2, WSPR-15, and FST4W mode detection
 - **Flexible filtering** - Filter by callsign, band, country, or distance
 - **WSPR-specific data** - Includes power levels (dBm/Watts) and frequency drift (Hz/min)
@@ -116,11 +115,6 @@ docker compose up -d
 - Global max/avg distance
 - Network-wide unique transmitters/receivers
 
-### Space Weather Sensors
-- Kp Index (geomagnetic activity)
-- Ap Index (daily geomagnetic activity)
-- Sunspot count
-
 ### Per-Band Sensors
 - Spot count for each HF band (160m through 6m)
 - Includes per-band SNR, distance, and power averages
@@ -154,7 +148,6 @@ python generate_dashboard.py W1ABC -o my-dashboard.yaml
 
 Options:
 - `--no-global` - Exclude global network statistics
-- `--no-weather` - Exclude space weather section
 - `--no-bands` - Exclude per-band breakdown
 - `-o FILE` - Save to file instead of stdout
 
@@ -169,7 +162,6 @@ Requires: mushroom cards, mini-graph-card, apexcharts-card (HACS Frontend)
 | Latency | Sub-second | 2-3 minutes |
 | Modes | FT8, FT4, CW, etc. | WSPR, FST4W |
 | Extra Data | — | Power (dBm/W), drift |
-| Space Weather | — | Kp, Ap, Sunspots |
 | Global Stats | Yes | Yes |
 | Deployment | HACS + Docker | HACS + Docker |
 

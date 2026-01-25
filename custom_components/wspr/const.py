@@ -16,7 +16,6 @@ CONF_CALLSIGN_BLOCK: Final = "callsign_block"
 CONF_COUNTRY_ALLOW: Final = "country_allow"
 CONF_COUNTRY_BLOCK: Final = "country_block"
 CONF_ENABLE_GLOBAL_STATS: Final = "enable_global_stats"
-CONF_ENABLE_WEATHER: Final = "enable_weather"
 
 # Direction options
 DIRECTION_RX: Final = "rx"
@@ -80,4 +79,3 @@ FEED_STALE_THRESHOLD: Final = 600  # 10 minutes
 
 # Default feature flags
 DEFAULT_ENABLE_GLOBAL_STATS: Final = True
-DEFAULT_ENABLE_WEATHER: Final = True

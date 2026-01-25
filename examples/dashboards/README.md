@@ -20,7 +20,6 @@ python3 generate_dashboard.py W1ABC -o my-dashboard.yaml
 
 # Options
 python3 generate_dashboard.py W1ABC --no-global   # Without global network stats
-python3 generate_dashboard.py W1ABC --no-weather  # Without space weather section
 python3 generate_dashboard.py W1ABC --no-bands    # Without per-band breakdown
 ```
 
@@ -46,7 +45,7 @@ For a ready-to-use dashboard, copy `wspr-insights-complete.yaml`:
 2. Copy the contents to Home Assistant's raw configuration editor
 3. Save and enjoy
 
-This complete example includes all sections: callsign stats, space weather, global network, band breakdown, and signal analysis.
+This complete example includes all sections: callsign stats, global network, band breakdown, and signal analysis.
 
 ## Directory Contents
 
@@ -59,7 +58,6 @@ dashboards/
     ├── header.yaml
     ├── callsign-section.yaml
     ├── band-breakdown.yaml
-    ├── weather-section.yaml
     ├── global-section.yaml
     └── comparison-section.yaml
 ```
@@ -70,7 +68,6 @@ dashboards/
 |-------------|----------------|---------|
 | Activity | `sensor.wspr_{call}_*` | `sensor.wspr_w1abc_total_spots` |
 | Per-Band | `sensor.wspr_{call}_{band}_spots` | `sensor.wspr_w1abc_20m_spots` |
-| Space Weather | `sensor.wspr_{call}_kp_index` | `sensor.wspr_w1abc_kp_index` |
 | Global Stats | `sensor.wspr_{call}_global_spots_15m` | `sensor.wspr_w1abc_global_spots_15m` |
 
 Replace `{call}` with your callsign in lowercase.
@@ -84,12 +81,6 @@ The generator creates these sections:
 - Propagation metrics (distance, SNR, DX ratio)
 - Mode and power statistics
 - 24-hour trend graphs
-
-### Space Weather Section
-- Kp Index (geomagnetic activity)
-- Ap Index (daily geomagnetic activity)
-- Sunspot count
-- Kp trend graph with color thresholds
 
 ### Global Network Section
 - Global spots (last 15 minutes)
@@ -129,12 +120,13 @@ The templates use these placeholders:
 
 ## WSPR-Specific Features
 
-Unlike PSKReporter dashboards, WSPR dashboards include:
+WSPR dashboards include:
 
-- **Space Weather**: Kp/Ap indices and sunspot count for propagation forecasting
 - **TX Power**: Power levels in both dBm and Watts
 - **Mode Tracking**: WSPR-2, WSPR-15, and FST4W mode identification
 - **Longer Time Windows**: WSPR's 2-minute transmission cycle means data updates every 150 seconds
+
+**Note:** For space weather data (Kp index, sunspots), use a dedicated Home Assistant integration like [Space Weather](https://github.com/nagyrobi/home-assistant-custom-components-space-weather) which provides more reliable data.
 
 ## Modifying Templates
 
@@ -153,7 +145,6 @@ Running `python3 generate_dashboard.py W1ABC` produces a complete Lovelace dashb
 - Mini-graph-cards for trends
 - Gauge cards for DX ratio and propagation score
 - Glance cards for band activity
-- Space weather monitoring section
 - Global network statistics
 
 See `docs/wiki/Dashboard-Examples.md` for more card configurations and automations.
