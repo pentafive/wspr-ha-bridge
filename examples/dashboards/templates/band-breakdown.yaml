@@ -1,0 +1,63 @@
+  - cards:
+      - type: heading
+        heading: ${CALLSIGN} Band Breakdown
+        heading_style: subtitle
+      - type: custom:mini-graph-card
+        name: Band Spots (24h)
+        entities:
+          - entity: sensor.wspr_${CALL_LOWER}_20m_spots
+            name: 20m
+            color: "#1E88E5"
+          - entity: sensor.wspr_${CALL_LOWER}_40m_spots
+            name: 40m
+            color: "#43A047"
+          - entity: sensor.wspr_${CALL_LOWER}_30m_spots
+            name: 30m
+            color: "#FFA726"
+          - entity: sensor.wspr_${CALL_LOWER}_10m_spots
+            name: 10m
+            color: "#E53935"
+          - entity: sensor.wspr_${CALL_LOWER}_15m_spots
+            name: 15m
+            color: "#8E24AA"
+        hours_to_show: 24
+        points_per_hour: 4
+        line_width: 2
+        show:
+          labels: true
+          legend: true
+          state: true
+      - type: glance
+        title: HF Bands (spots)
+        show_name: true
+        show_icon: false
+        show_state: true
+        columns: 5
+        entities:
+          - entity: sensor.wspr_${CALL_LOWER}_160m_spots
+            name: 160m
+          - entity: sensor.wspr_${CALL_LOWER}_80m_spots
+            name: 80m
+          - entity: sensor.wspr_${CALL_LOWER}_60m_spots
+            name: 60m
+          - entity: sensor.wspr_${CALL_LOWER}_40m_spots
+            name: 40m
+          - entity: sensor.wspr_${CALL_LOWER}_30m_spots
+            name: 30m
+      - type: glance
+        show_name: true
+        show_icon: false
+        show_state: true
+        columns: 5
+        entities:
+          - entity: sensor.wspr_${CALL_LOWER}_20m_spots
+            name: 20m
+          - entity: sensor.wspr_${CALL_LOWER}_17m_spots
+            name: 17m
+          - entity: sensor.wspr_${CALL_LOWER}_15m_spots
+            name: 15m
+          - entity: sensor.wspr_${CALL_LOWER}_12m_spots
+            name: 12m
+          - entity: sensor.wspr_${CALL_LOWER}_10m_spots
+            name: 10m
+    column_span: 1

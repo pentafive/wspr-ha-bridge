@@ -1,0 +1,484 @@
+# WSPR Insights Dashboard - Complete Example
+#
+# A comprehensive dashboard for monitoring WSPR activity.
+# Replace "w1abc" with your callsign (lowercase) throughout this file.
+#
+# Required HACS Frontend Cards:
+#   - mushroom (https://github.com/piitaya/lovelace-mushroom)
+#   - mini-graph-card (https://github.com/kalkih/mini-graph-card)
+#
+# Installation:
+#   1. Copy this file to your HA config/dashboards/ directory
+#   2. Find/replace "w1abc" with your callsign (lowercase)
+#   3. Add to your Lovelace configuration
+
+title: WSPR Insights
+path: wspr-insights
+icon: mdi:radio-tower
+type: sections
+max_columns: 3
+sections:
+  # ============================================
+  # Callsign Statistics Section
+  # ============================================
+  - cards:
+      - type: heading
+        heading: W1ABC
+        heading_style: title
+      - type: horizontal-stack
+        cards:
+          - type: custom:mushroom-template-card
+            primary: Top Band
+            secondary: "{{ states('sensor.wspr_w1abc_most_active_band') }}"
+            icon: mdi:chart-bar
+            layout: horizontal
+            fill_container: true
+            entity: sensor.wspr_w1abc_most_active_band
+            tap_action:
+              action: more-info
+          - type: custom:mushroom-template-card
+            primary: Top Mode
+            secondary: "{{ states('sensor.wspr_w1abc_most_active_mode') }}"
+            icon: mdi:waveform
+            layout: horizontal
+            fill_container: true
+            entity: sensor.wspr_w1abc_most_active_mode
+            tap_action:
+              action: more-info
+      - type: vertical-stack
+        cards:
+          - type: horizontal-stack
+            cards:
+              - type: custom:mushroom-template-card
+                primary: Total Spots
+                secondary: "{{ states('sensor.wspr_w1abc_total_spots') }}"
+                icon: mdi:radar
+                layout: horizontal
+                entity: sensor.wspr_w1abc_total_spots
+                icon_color: "#1E88E5"
+                tap_action:
+                  action: more-info
+              - type: custom:mini-graph-card
+                entities:
+                  - sensor.wspr_w1abc_total_spots
+                hours_to_show: 24
+                points_per_hour: 4
+                line_color: "#1E88E5"
+                show:
+                  name: false
+                  icon: false
+                  state: false
+                  legend: false
+                  labels: false
+                height: 80
+          - type: horizontal-stack
+            cards:
+              - type: custom:mushroom-template-card
+                primary: Unique Stations
+                secondary: "{{ states('sensor.wspr_w1abc_unique_stations') }}"
+                icon: mdi:account-multiple
+                layout: horizontal
+                entity: sensor.wspr_w1abc_unique_stations
+                icon_color: "#ff9800"
+                tap_action:
+                  action: more-info
+              - type: custom:mini-graph-card
+                entities:
+                  - sensor.wspr_w1abc_unique_stations
+                hours_to_show: 24
+                points_per_hour: 4
+                line_color: "#ff9800"
+                show:
+                  name: false
+                  icon: false
+                  state: false
+                  legend: false
+                  labels: false
+                height: 80
+          - type: horizontal-stack
+            cards:
+              - type: custom:mushroom-template-card
+                primary: Spots/Hr
+                secondary: "{{ states('sensor.wspr_w1abc_spots_per_hour') }}"
+                icon: mdi:speedometer
+                layout: horizontal
+                entity: sensor.wspr_w1abc_spots_per_hour
+                icon_color: "#4caf50"
+                tap_action:
+                  action: more-info
+              - type: custom:mini-graph-card
+                entities:
+                  - sensor.wspr_w1abc_spots_per_hour
+                hours_to_show: 24
+                points_per_hour: 4
+                line_color: "#4caf50"
+                show:
+                  name: false
+                  icon: false
+                  state: false
+                  legend: false
+                  labels: false
+                height: 80
+      - type: horizontal-stack
+        cards:
+          - type: custom:mushroom-template-card
+            primary: Propagation
+            secondary: "{{ states('sensor.wspr_w1abc_propagation_score') }}"
+            icon: mdi:chart-line-variant
+            layout: horizontal
+            entity: sensor.wspr_w1abc_propagation_score
+            icon_color: "#9c27b0"
+            tap_action:
+              action: more-info
+          - type: custom:mushroom-template-card
+            primary: DX Ratio
+            secondary: "{{ states('sensor.wspr_w1abc_dx_ratio') }}%"
+            icon: mdi:earth-arrow-right
+            layout: horizontal
+            entity: sensor.wspr_w1abc_dx_ratio
+            icon_color: "#00bcd4"
+            tap_action:
+              action: more-info
+          - type: custom:mushroom-template-card
+            primary: TX Power
+            secondary: "{{ states('sensor.wspr_w1abc_average_tx_power_watts') }} W"
+            icon: mdi:lightning-bolt
+            layout: horizontal
+            entity: sensor.wspr_w1abc_average_tx_power_watts
+            icon_color: "#ff5722"
+            tap_action:
+              action: more-info
+      - type: vertical-stack
+        cards:
+          - type: horizontal-stack
+            cards:
+              - type: custom:mushroom-template-card
+                primary: Avg SNR
+                secondary: "{{ states('sensor.wspr_w1abc_average_snr') }} dB"
+                icon: mdi:signal
+                layout: horizontal
+                icon_color: "#ffc107"
+                entity: sensor.wspr_w1abc_average_snr
+                tap_action:
+                  action: more-info
+              - type: custom:mini-graph-card
+                entities:
+                  - entity: sensor.wspr_w1abc_average_snr
+                    color: "#ffc107"
+                hours_to_show: 24
+                points_per_hour: 4
+                color_thresholds:
+                  - value: -20
+                    color: "#f44336"
+                  - value: -15
+                    color: "#ffc107"
+                  - value: -10
+                    color: "#8bc34a"
+                show:
+                  name: false
+                  icon: false
+                  state: false
+                  legend: false
+                  labels: false
+                height: 80
+          - type: horizontal-stack
+            cards:
+              - type: custom:mushroom-template-card
+                primary: Max Distance
+                secondary: >-
+                  {{ states('sensor.wspr_w1abc_max_distance') | round(0) }} km
+                icon: mdi:map-marker-distance
+                layout: horizontal
+                icon_color: "#e91e63"
+                entity: sensor.wspr_w1abc_max_distance
+                tap_action:
+                  action: more-info
+              - type: custom:mini-graph-card
+                entities:
+                  - entity: sensor.wspr_w1abc_max_distance
+                    color: "#e91e63"
+                hours_to_show: 24
+                points_per_hour: 4
+                show:
+                  name: false
+                  icon: false
+                  state: false
+                  legend: false
+                  labels: false
+                height: 80
+      - type: custom:mushroom-template-card
+        primary: Farthest Station
+        secondary: >-
+          {{ states('sensor.wspr_w1abc_farthest_station') }} ({{
+          state_attr('sensor.wspr_w1abc_farthest_station', 'distance_km') |
+          round(0) }} km)
+        icon: mdi:antenna
+        layout: horizontal
+        entity: sensor.wspr_w1abc_farthest_station
+        icon_color: "#e91e63"
+        tap_action:
+          action: more-info
+      - type: custom:mushroom-template-card
+        primary: Feed Status
+        secondary: "{{ states('sensor.wspr_w1abc_feed_status') }}"
+        icon: mdi:heart-pulse
+        layout: horizontal
+        icon_color: >-
+          {{ '#4caf50' if 'healthy' in states('sensor.wspr_w1abc_feed_status') else '#ff9800' }}
+        entity: sensor.wspr_w1abc_feed_status
+        tap_action:
+          action: more-info
+    column_span: 1
+
+  # ============================================
+  # Space Weather Section
+  # ============================================
+  - cards:
+      - type: heading
+        heading: Space Weather
+        heading_style: title
+      - type: horizontal-stack
+        cards:
+          - type: custom:mushroom-template-card
+            primary: Kp Index
+            secondary: "{{ states('sensor.wspr_w1abc_kp_index') }}"
+            icon: mdi:weather-sunny-alert
+            layout: horizontal
+            fill_container: true
+            entity: sensor.wspr_w1abc_kp_index
+            icon_color: >-
+              {{ '#4caf50' if states('sensor.wspr_w1abc_kp_index') | float < 4
+                 else '#ffc107' if states('sensor.wspr_w1abc_kp_index') | float < 6
+                 else '#f44336' }}
+            tap_action:
+              action: more-info
+          - type: custom:mushroom-template-card
+            primary: Ap Index
+            secondary: "{{ states('sensor.wspr_w1abc_ap_index') }}"
+            icon: mdi:magnet
+            layout: horizontal
+            fill_container: true
+            entity: sensor.wspr_w1abc_ap_index
+            icon_color: "#9c27b0"
+            tap_action:
+              action: more-info
+          - type: custom:mushroom-template-card
+            primary: Sunspots
+            secondary: "{{ states('sensor.wspr_w1abc_sunspot_count') }}"
+            icon: mdi:white-balance-sunny
+            layout: horizontal
+            fill_container: true
+            entity: sensor.wspr_w1abc_sunspot_count
+            icon_color: "#ff9800"
+            tap_action:
+              action: more-info
+      - type: custom:mini-graph-card
+        name: Kp Index (24h)
+        entities:
+          - entity: sensor.wspr_w1abc_kp_index
+            color: "#ff9800"
+        hours_to_show: 24
+        points_per_hour: 2
+        line_width: 2
+        color_thresholds:
+          - value: 0
+            color: "#4caf50"
+          - value: 4
+            color: "#ffc107"
+          - value: 6
+            color: "#f44336"
+        show:
+          labels: true
+          state: true
+    column_span: 1
+
+  # ============================================
+  # Global Network Section
+  # ============================================
+  - cards:
+      - type: heading
+        heading: Global Network
+        heading_style: title
+      - type: vertical-stack
+        cards:
+          - type: horizontal-stack
+            cards:
+              - type: custom:mushroom-template-card
+                primary: Global Spots
+                secondary: "{{ states('sensor.wspr_w1abc_global_spots_15m') }}"
+                icon: mdi:earth
+                layout: horizontal
+                entity: sensor.wspr_w1abc_global_spots_15m
+                icon_color: "#9c27b0"
+                tap_action:
+                  action: more-info
+              - type: custom:mini-graph-card
+                entities:
+                  - sensor.wspr_w1abc_global_spots_15m
+                hours_to_show: 24
+                points_per_hour: 4
+                line_color: "#9c27b0"
+                show:
+                  name: false
+                  icon: false
+                  state: false
+                  legend: false
+                  labels: false
+                height: 80
+          - type: horizontal-stack
+            cards:
+              - type: custom:mushroom-template-card
+                primary: Global Max Dist
+                secondary: "{{ states('sensor.wspr_w1abc_global_max_distance') | round(0) }} km"
+                icon: mdi:earth-arrow-right
+                layout: horizontal
+                entity: sensor.wspr_w1abc_global_max_distance
+                icon_color: "#673ab7"
+                tap_action:
+                  action: more-info
+              - type: custom:mini-graph-card
+                entities:
+                  - sensor.wspr_w1abc_global_max_distance
+                hours_to_show: 24
+                points_per_hour: 4
+                line_color: "#673ab7"
+                show:
+                  name: false
+                  icon: false
+                  state: false
+                  legend: false
+                  labels: false
+                height: 80
+          - type: horizontal-stack
+            cards:
+              - type: custom:mushroom-template-card
+                primary: Global Avg Dist
+                secondary: "{{ states('sensor.wspr_w1abc_global_avg_distance') | round(0) }} km"
+                icon: mdi:map-marker-distance
+                layout: horizontal
+                entity: sensor.wspr_w1abc_global_avg_distance
+                icon_color: "#00bcd4"
+                tap_action:
+                  action: more-info
+              - type: custom:mini-graph-card
+                entities:
+                  - sensor.wspr_w1abc_global_avg_distance
+                hours_to_show: 24
+                points_per_hour: 4
+                line_color: "#00bcd4"
+                show:
+                  name: false
+                  icon: false
+                  state: false
+                  legend: false
+                  labels: false
+                height: 80
+    column_span: 1
+
+  # ============================================
+  # Band Breakdown Section
+  # ============================================
+  - cards:
+      - type: heading
+        heading: Band Breakdown
+        heading_style: subtitle
+      - type: custom:mini-graph-card
+        name: Band Spots (24h)
+        entities:
+          - entity: sensor.wspr_w1abc_20m_spots
+            name: 20m
+            color: "#1E88E5"
+          - entity: sensor.wspr_w1abc_40m_spots
+            name: 40m
+            color: "#43A047"
+          - entity: sensor.wspr_w1abc_30m_spots
+            name: 30m
+            color: "#FFA726"
+          - entity: sensor.wspr_w1abc_15m_spots
+            name: 15m
+            color: "#E53935"
+          - entity: sensor.wspr_w1abc_10m_spots
+            name: 10m
+            color: "#8E24AA"
+        hours_to_show: 24
+        points_per_hour: 4
+        line_width: 2
+        show:
+          labels: true
+          legend: true
+          state: true
+      - type: glance
+        title: Band Spots
+        show_name: true
+        show_icon: false
+        show_state: true
+        columns: 6
+        entities:
+          - entity: sensor.wspr_w1abc_80m_spots
+            name: 80m
+          - entity: sensor.wspr_w1abc_40m_spots
+            name: 40m
+          - entity: sensor.wspr_w1abc_30m_spots
+            name: 30m
+          - entity: sensor.wspr_w1abc_20m_spots
+            name: 20m
+          - entity: sensor.wspr_w1abc_15m_spots
+            name: 15m
+          - entity: sensor.wspr_w1abc_10m_spots
+            name: 10m
+    column_span: 2
+
+  # ============================================
+  # Signal Analysis Section
+  # ============================================
+  - cards:
+      - type: heading
+        heading: Signal Analysis
+        heading_style: subtitle
+      - type: custom:mini-graph-card
+        name: SNR Range (24h)
+        entities:
+          - entity: sensor.wspr_w1abc_max_snr
+            name: Max
+            color: "#4caf50"
+          - entity: sensor.wspr_w1abc_average_snr
+            name: Avg
+            color: "#ffc107"
+          - entity: sensor.wspr_w1abc_min_snr
+            name: Min
+            color: "#f44336"
+        hours_to_show: 24
+        points_per_hour: 4
+        line_width: 2
+        show:
+          labels: true
+          legend: true
+          state: true
+      - type: custom:mini-graph-card
+        name: Distance (24h)
+        entities:
+          - entity: sensor.wspr_w1abc_max_distance
+            name: Max
+            color: "#e91e63"
+          - entity: sensor.wspr_w1abc_average_distance
+            name: Avg
+            color: "#9c27b0"
+        hours_to_show: 24
+        points_per_hour: 4
+        line_width: 2
+        show:
+          labels: true
+          legend: true
+          state: true
+    column_span: 1
+
+# Top badges for quick status overview
+badges:
+  - entity: sensor.wspr_w1abc_total_spots
+    name: Spots
+  - entity: sensor.wspr_w1abc_feed_status
+  - entity: sensor.wspr_w1abc_kp_index
+    name: Kp
+  - entity: sensor.wspr_w1abc_global_spots_15m
+    name: Global
+cards: []

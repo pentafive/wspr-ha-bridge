@@ -1,0 +1,131 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "WSPR Monitor Setup",
+        "description": "Set up WSPR monitoring for your amateur radio callsign. Data is fetched from WSPR.live.",
+        "data": {
+          "callsign": "Callsign",
+          "direction": "Monitoring Direction"
+        },
+        "data_description": {
+          "callsign": "Your amateur radio callsign (e.g., W1ABC)",
+          "direction": "RX monitors who received your signal, TX monitors who you received"
+        }
+      }
+    },
+    "error": {
+      "callsign_empty": "Callsign is required",
+      "cannot_connect": "Cannot connect to WSPR.live",
+      "unknown": "An unknown error occurred"
+    },
+    "abort": {
+      "already_configured": "This callsign is already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "WSPR Monitor Options",
+        "description": "Configure filtering, polling, and feature options.",
+        "data": {
+          "poll_interval": "Poll Interval (seconds)",
+          "min_distance": "Minimum Distance (km)",
+          "max_distance": "Maximum Distance (km)",
+          "band_filter": "Band Filter",
+          "callsign_allow": "Callsign Allow List",
+          "callsign_block": "Callsign Block List",
+          "country_allow": "Country Allow List",
+          "country_block": "Country Block List",
+          "enable_global_stats": "Enable Global Network Statistics",
+          "enable_weather": "Enable Space Weather Data"
+        },
+        "data_description": {
+          "poll_interval": "How often to fetch data from WSPR.live (60-600 seconds)",
+          "min_distance": "Only include spots with distance greater than this (0 = disabled)",
+          "max_distance": "Only include spots with distance less than this (0 = disabled)",
+          "band_filter": "Only include spots from selected bands (empty = all bands)",
+          "callsign_allow": "Comma-separated list of callsigns to include",
+          "callsign_block": "Comma-separated list of callsigns to exclude",
+          "country_allow": "Comma-separated country codes to include (e.g., US, DE, JA)",
+          "country_block": "Comma-separated country codes to exclude",
+          "enable_global_stats": "Fetch global WSPR network statistics",
+          "enable_weather": "Fetch space weather data (Kp, Ap, Sunspots)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "total_spots": {
+        "name": "Total Spots"
+      },
+      "unique_stations": {
+        "name": "Unique Stations"
+      },
+      "most_active_band": {
+        "name": "Most Active Band"
+      },
+      "most_active_mode": {
+        "name": "Most Active Mode"
+      },
+      "max_distance": {
+        "name": "Max Distance"
+      },
+      "avg_distance": {
+        "name": "Average Distance"
+      },
+      "avg_snr": {
+        "name": "Average SNR"
+      },
+      "min_snr": {
+        "name": "Min SNR"
+      },
+      "max_snr": {
+        "name": "Max SNR"
+      },
+      "avg_power": {
+        "name": "Average TX Power"
+      },
+      "avg_power_watts": {
+        "name": "Average TX Power (Watts)"
+      },
+      "spots_per_hour": {
+        "name": "Spots per Hour"
+      },
+      "spots_last_hour": {
+        "name": "Spots (Last Hour)"
+      },
+      "farthest_station": {
+        "name": "Farthest Station"
+      },
+      "dx_ratio": {
+        "name": "DX Ratio"
+      },
+      "propagation_score": {
+        "name": "Propagation Score"
+      },
+      "feed_status": {
+        "name": "Feed Status"
+      },
+      "global_spots": {
+        "name": "Global Spots (15m)"
+      },
+      "global_max_distance": {
+        "name": "Global Max Distance"
+      },
+      "global_avg_distance": {
+        "name": "Global Avg Distance"
+      },
+      "kp_index": {
+        "name": "Kp Index"
+      },
+      "ap_index": {
+        "name": "Ap Index"
+      },
+      "sunspot_count": {
+        "name": "Sunspot Count"
+      }
+    }
+  }
+}

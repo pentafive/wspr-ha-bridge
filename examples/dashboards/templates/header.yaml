@@ -1,0 +1,8 @@
+# WSPR Dashboard - Generated for ${CALLSIGNS}
+# Requires: WSPR HACS v1.0.0+, mushroom, mini-graph-card, apexcharts-card
+title: WSPR Insights
+path: wspr-insights
+icon: mdi:radio-tower
+type: sections
+max_columns: ${MAX_COLUMNS}
+sections:

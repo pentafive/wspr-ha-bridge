@@ -1,0 +1,32 @@
+  - cards:
+      - type: heading
+        heading: Comparison
+        heading_style: title
+      - type: custom:apexcharts-card
+        header:
+          show: true
+          title: Total Spots Comparison
+        graph_span: 24h
+        span:
+          end: now
+        series:
+${SERIES_SPOTS}
+      - type: custom:apexcharts-card
+        header:
+          show: true
+          title: SNR Comparison
+        graph_span: 24h
+        span:
+          end: now
+        series:
+${SERIES_SNR}
+      - type: custom:apexcharts-card
+        header:
+          show: true
+          title: Propagation Score Comparison
+        graph_span: 24h
+        span:
+          end: now
+        series:
+${SERIES_PROPAGATION}
+    column_span: 1

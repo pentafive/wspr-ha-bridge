@@ -1,0 +1,219 @@
+"""Config flow for WSPR HA Bridge integration."""
+
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+import aiohttp
+import voluptuous as vol
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, OptionsFlow
+from homeassistant.core import callback
+from homeassistant.data_entry_flow import FlowResult
+from homeassistant.helpers.selector import (
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+)
+
+from .const import (
+    CONF_BAND_FILTER,
+    CONF_CALLSIGN,
+    CONF_CALLSIGN_ALLOW,
+    CONF_CALLSIGN_BLOCK,
+    CONF_COUNTRY_ALLOW,
+    CONF_COUNTRY_BLOCK,
+    CONF_DIRECTION,
+    CONF_ENABLE_GLOBAL_STATS,
+    CONF_ENABLE_WEATHER,
+    CONF_MAX_DISTANCE,
+    CONF_MIN_DISTANCE,
+    CONF_POLL_INTERVAL,
+    DEFAULT_DIRECTION,
+    DEFAULT_ENABLE_GLOBAL_STATS,
+    DEFAULT_ENABLE_WEATHER,
+    DEFAULT_POLL_INTERVAL,
+    DIRECTION_DUAL,
+    DIRECTION_RX,
+    DIRECTION_TX,
+    DOMAIN,
+    HF_BANDS,
+    WSPR_LIVE_URL,
+)
+
+_LOGGER = logging.getLogger(__name__)
+
+DIRECTION_OPTIONS = {
+    DIRECTION_RX: "RX - Who received your signal",
+    DIRECTION_TX: "TX - Who you received",
+    DIRECTION_DUAL: "Dual - Both directions",
+}
+
+
+async def validate_callsign(callsign: str) -> dict[str, Any]:
+    """Validate the callsign by checking WSPR.live."""
+    callsign = callsign.upper().strip()
+
+    if not callsign:
+        return {"error": "callsign_empty"}
+
+    # Test WSPR.live connectivity and check for recent spots
+    query = f"""
+        SELECT count() as cnt FROM rx
+        WHERE (tx_sign = '{callsign}' OR rx_sign = '{callsign}')
+          AND time > now() - INTERVAL 7 DAY
+        FORMAT JSON
+    """
+
+    try:
+        async with aiohttp.ClientSession() as session:
+            async with session.get(
+                WSPR_LIVE_URL,
+                params={"query": query.strip()},
+                timeout=aiohttp.ClientTimeout(total=15),
+            ) as response:
+                response.raise_for_status()
+                data = await response.json()
+
+        rows = data.get("data", [])
+        if rows and rows[0].get("cnt", 0) > 0:
+            return {"callsign": callsign, "spots": rows[0]["cnt"]}
+        else:
+            # No spots found, but callsign format might be valid
+            return {"callsign": callsign, "spots": 0, "warning": "no_recent_spots"}
+
+    except aiohttp.ClientError as err:
+        _LOGGER.error("WSPR.live connection error: %s", err)
+        return {"error": "cannot_connect"}
+    except Exception as err:
+        _LOGGER.error("Validation error: %s", err)
+        return {"error": "unknown"}
+
+
+class WSPRConfigFlow(ConfigFlow, domain=DOMAIN):
+    """Handle a config flow for WSPR HA Bridge."""
+
+    VERSION = 1
+
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Handle the initial step."""
+        errors: dict[str, str] = {}
+
+        if user_input is not None:
+            callsign = user_input.get(CONF_CALLSIGN, "").upper().strip()
+
+            # Check if already configured
+            await self.async_set_unique_id(callsign.lower())
+            self._abort_if_unique_id_configured()
+
+            # Validate callsign
+            result = await validate_callsign(callsign)
+
+            if "error" in result:
+                errors["base"] = result["error"]
+            else:
+                # Create entry
+                return self.async_create_entry(
+                    title=f"WSPR {callsign}",
+                    data={
+                        CONF_CALLSIGN: callsign,
+                        CONF_DIRECTION: user_input.get(CONF_DIRECTION, DEFAULT_DIRECTION),
+                    },
+                )
+
+        return self.async_show_form(
+            step_id="user",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_CALLSIGN): str,
+                    vol.Required(CONF_DIRECTION, default=DEFAULT_DIRECTION): vol.In(
+                        DIRECTION_OPTIONS
+                    ),
+                }
+            ),
+            errors=errors,
+        )
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(_config_entry: ConfigEntry) -> OptionsFlow:
+        """Get the options flow for this handler."""
+        return WSPROptionsFlow()
+
+
+class WSPROptionsFlow(OptionsFlow):
+    """Handle options flow for WSPR HA Bridge."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Handle options flow."""
+        if user_input is not None:
+            # Convert comma-separated strings to lists for filters
+            processed_input = dict(user_input)
+            for key in [CONF_CALLSIGN_ALLOW, CONF_CALLSIGN_BLOCK, CONF_COUNTRY_ALLOW, CONF_COUNTRY_BLOCK]:
+                if key in processed_input and isinstance(processed_input[key], str):
+                    items = [item.strip().upper() for item in processed_input[key].split(",") if item.strip()]
+                    processed_input[key] = items
+            return self.async_create_entry(title="", data=processed_input)
+
+        options = self.config_entry.options
+
+        # Band filter options
+        band_options = [{"value": band, "label": band} for band in HF_BANDS]
+
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional(
+                        CONF_POLL_INTERVAL,
+                        default=options.get(CONF_POLL_INTERVAL, DEFAULT_POLL_INTERVAL),
+                    ): vol.All(vol.Coerce(int), vol.Range(min=60, max=600)),
+                    vol.Optional(
+                        CONF_MIN_DISTANCE,
+                        default=options.get(CONF_MIN_DISTANCE, 0),
+                    ): vol.Coerce(int),
+                    vol.Optional(
+                        CONF_MAX_DISTANCE,
+                        default=options.get(CONF_MAX_DISTANCE, 0),
+                    ): vol.Coerce(int),
+                    vol.Optional(
+                        CONF_BAND_FILTER,
+                        default=options.get(CONF_BAND_FILTER, []),
+                    ): SelectSelector(
+                        SelectSelectorConfig(
+                            options=band_options,
+                            multiple=True,
+                            mode=SelectSelectorMode.DROPDOWN,
+                        )
+                    ),
+                    vol.Optional(
+                        CONF_CALLSIGN_ALLOW,
+                        default=",".join(options.get(CONF_CALLSIGN_ALLOW, [])),
+                    ): str,
+                    vol.Optional(
+                        CONF_CALLSIGN_BLOCK,
+                        default=",".join(options.get(CONF_CALLSIGN_BLOCK, [])),
+                    ): str,
+                    vol.Optional(
+                        CONF_COUNTRY_ALLOW,
+                        default=",".join(options.get(CONF_COUNTRY_ALLOW, [])),
+                    ): str,
+                    vol.Optional(
+                        CONF_COUNTRY_BLOCK,
+                        default=",".join(options.get(CONF_COUNTRY_BLOCK, [])),
+                    ): str,
+                    vol.Optional(
+                        CONF_ENABLE_GLOBAL_STATS,
+                        default=options.get(CONF_ENABLE_GLOBAL_STATS, DEFAULT_ENABLE_GLOBAL_STATS),
+                    ): bool,
+                    vol.Optional(
+                        CONF_ENABLE_WEATHER,
+                        default=options.get(CONF_ENABLE_WEATHER, DEFAULT_ENABLE_WEATHER),
+                    ): bool,
+                }
+            ),
+        )

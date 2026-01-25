@@ -1,0 +1,13 @@
+{
+  "domain": "wspr",
+  "name": "WSPR HA Bridge",
+  "codeowners": ["@pentafive"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/pentafive/wspr-ha-bridge",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/pentafive/wspr-ha-bridge/issues",
+  "requirements": ["aiohttp>=3.8.0"],
+  "version": "1.0.0"
+}
