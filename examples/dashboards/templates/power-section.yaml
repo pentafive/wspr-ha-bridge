@@ -1,0 +1,38 @@
+  - cards:
+      - type: heading
+        heading: TX Power
+        heading_style: title
+      - type: horizontal-stack
+        cards:
+          - type: custom:mushroom-template-card
+            primary: Avg Power
+            secondary: "{{ states('sensor.wspr_${CALL_LOWER}_average_tx_power') }} dBm"
+            icon: mdi:lightning-bolt
+            layout: horizontal
+            entity: sensor.wspr_${CALL_LOWER}_average_tx_power
+            icon_color: "#ff5722"
+            tap_action:
+              action: more-info
+          - type: custom:mushroom-template-card
+            primary: Avg Power
+            secondary: "{{ states('sensor.wspr_${CALL_LOWER}_average_tx_power_watts') }} W"
+            icon: mdi:flash
+            layout: horizontal
+            entity: sensor.wspr_${CALL_LOWER}_average_tx_power_watts
+            icon_color: "#ff9800"
+            tap_action:
+              action: more-info
+      - type: custom:mini-graph-card
+        name: TX Power (24h)
+        entities:
+          - entity: sensor.wspr_${CALL_LOWER}_average_tx_power
+            name: dBm
+            color: "#ff5722"
+        hours_to_show: 24
+        points_per_hour: 4
+        line_width: 2
+        show:
+          labels: true
+          legend: true
+          state: true
+    column_span: 1

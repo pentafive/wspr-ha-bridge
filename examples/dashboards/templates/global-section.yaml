@@ -1,35 +1,13 @@
   - cards:
       - type: heading
-        heading: Global WSPR Network
+        heading: Global Network
         heading_style: title
-      - type: horizontal-stack
-        cards:
-          - type: custom:mushroom-template-card
-            primary: Top Band
-            secondary: "{{ state_attr('sensor.wspr_${CALL_LOWER}_global_spots_15m', 'most_active_band') }}"
-            icon: mdi:earth
-            layout: horizontal
-            fill_container: true
-            entity: sensor.wspr_${CALL_LOWER}_global_spots_15m
-            icon_color: "#9c27b0"
-            tap_action:
-              action: more-info
-          - type: custom:mushroom-template-card
-            primary: Top Mode
-            secondary: "{{ state_attr('sensor.wspr_${CALL_LOWER}_global_spots_15m', 'most_active_mode') }}"
-            icon: mdi:waveform
-            layout: horizontal
-            fill_container: true
-            entity: sensor.wspr_${CALL_LOWER}_global_spots_15m
-            icon_color: "#9c27b0"
-            tap_action:
-              action: more-info
       - type: vertical-stack
         cards:
           - type: horizontal-stack
             cards:
               - type: custom:mushroom-template-card
-                primary: Global Spots (15m)
+                primary: Global Spots
                 secondary: "{{ states('sensor.wspr_${CALL_LOWER}_global_spots_15m') }}"
                 icon: mdi:earth
                 layout: horizontal
@@ -53,41 +31,53 @@
           - type: horizontal-stack
             cards:
               - type: custom:mushroom-template-card
-                primary: Unique TX
-                secondary: "{{ state_attr('sensor.wspr_${CALL_LOWER}_global_spots_15m', 'unique_transmitters') }}"
-                icon: mdi:broadcast
+                primary: Global Max Dist
+                secondary: >-
+                  {{ states('sensor.wspr_${CALL_LOWER}_global_max_distance') | round(0)
+                  }} km
+                icon: mdi:earth-arrow-right
                 layout: horizontal
-                entity: sensor.wspr_${CALL_LOWER}_global_spots_15m
+                entity: sensor.wspr_${CALL_LOWER}_global_max_distance
                 icon_color: "#673ab7"
                 tap_action:
                   action: more-info
+              - type: custom:mini-graph-card
+                entities:
+                  - sensor.wspr_${CALL_LOWER}_global_max_distance
+                hours_to_show: 24
+                points_per_hour: 4
+                line_color: "#673ab7"
+                show:
+                  name: false
+                  icon: false
+                  state: false
+                  legend: false
+                  labels: false
+                height: 80
+          - type: horizontal-stack
+            cards:
               - type: custom:mushroom-template-card
-                primary: Unique RX
-                secondary: "{{ state_attr('sensor.wspr_${CALL_LOWER}_global_spots_15m', 'unique_receivers') }}"
-                icon: mdi:antenna
+                primary: Global Avg Dist
+                secondary: >-
+                  {{ states('sensor.wspr_${CALL_LOWER}_global_avg_distance') | round(0)
+                  }} km
+                icon: mdi:map-marker-distance
                 layout: horizontal
-                entity: sensor.wspr_${CALL_LOWER}_global_spots_15m
-                icon_color: "#3f51b5"
+                entity: sensor.wspr_${CALL_LOWER}_global_avg_distance
+                icon_color: "#00bcd4"
                 tap_action:
                   action: more-info
-      - type: horizontal-stack
-        cards:
-          - type: custom:mushroom-template-card
-            primary: Global Max Dist
-            secondary: "{{ states('sensor.wspr_${CALL_LOWER}_global_max_distance') | round(0) }} km"
-            icon: mdi:map-marker-distance
-            layout: horizontal
-            entity: sensor.wspr_${CALL_LOWER}_global_max_distance
-            icon_color: "#e91e63"
-            tap_action:
-              action: more-info
-          - type: custom:mushroom-template-card
-            primary: Global Avg Dist
-            secondary: "{{ states('sensor.wspr_${CALL_LOWER}_global_average_distance') | round(0) }} km"
-            icon: mdi:map-marker-path
-            layout: horizontal
-            entity: sensor.wspr_${CALL_LOWER}_global_average_distance
-            icon_color: "#ff5722"
-            tap_action:
-              action: more-info
+              - type: custom:mini-graph-card
+                entities:
+                  - sensor.wspr_${CALL_LOWER}_global_avg_distance
+                hours_to_show: 24
+                points_per_hour: 4
+                line_color: "#00bcd4"
+                show:
+                  name: false
+                  icon: false
+                  state: false
+                  legend: false
+                  labels: false
+                height: 80
     column_span: 1

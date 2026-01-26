@@ -1,0 +1,93 @@
+  - cards:
+      - type: heading
+        heading: Signal Analysis
+        heading_style: title
+      - type: vertical-stack
+        cards:
+          - type: horizontal-stack
+            cards:
+              - type: custom:mushroom-template-card
+                primary: Avg SNR
+                secondary: "{{ states('sensor.wspr_${CALL_LOWER}_average_snr') }} dB"
+                icon: mdi:signal
+                layout: horizontal
+                icon_color: "#ffc107"
+                entity: sensor.wspr_${CALL_LOWER}_average_snr
+                tap_action:
+                  action: more-info
+              - type: custom:mushroom-template-card
+                primary: Min SNR
+                secondary: "{{ states('sensor.wspr_${CALL_LOWER}_min_snr') }} dB"
+                icon: mdi:signal-cellular-1
+                layout: horizontal
+                icon_color: "#f44336"
+                entity: sensor.wspr_${CALL_LOWER}_min_snr
+                tap_action:
+                  action: more-info
+              - type: custom:mushroom-template-card
+                primary: Max SNR
+                secondary: "{{ states('sensor.wspr_${CALL_LOWER}_max_snr') }} dB"
+                icon: mdi:signal-cellular-3
+                layout: horizontal
+                icon_color: "#4caf50"
+                entity: sensor.wspr_${CALL_LOWER}_max_snr
+                tap_action:
+                  action: more-info
+      - type: custom:mini-graph-card
+        name: SNR Range (24h)
+        entities:
+          - entity: sensor.wspr_${CALL_LOWER}_max_snr
+            name: Max
+            color: "#4caf50"
+          - entity: sensor.wspr_${CALL_LOWER}_average_snr
+            name: Avg
+            color: "#ffc107"
+          - entity: sensor.wspr_${CALL_LOWER}_min_snr
+            name: Min
+            color: "#f44336"
+        hours_to_show: 24
+        points_per_hour: 4
+        line_width: 2
+        show:
+          labels: true
+          legend: true
+          state: true
+      - type: vertical-stack
+        cards:
+          - type: horizontal-stack
+            cards:
+              - type: custom:mushroom-template-card
+                primary: Avg Distance
+                secondary: "{{ states('sensor.wspr_${CALL_LOWER}_average_distance') | round(0) }} km"
+                icon: mdi:map-marker-distance
+                layout: horizontal
+                icon_color: "#9c27b0"
+                entity: sensor.wspr_${CALL_LOWER}_average_distance
+                tap_action:
+                  action: more-info
+              - type: custom:mushroom-template-card
+                primary: Max Distance
+                secondary: "{{ states('sensor.wspr_${CALL_LOWER}_max_distance') | round(0) }} km"
+                icon: mdi:map-marker-distance
+                layout: horizontal
+                icon_color: "#e91e63"
+                entity: sensor.wspr_${CALL_LOWER}_max_distance
+                tap_action:
+                  action: more-info
+      - type: custom:mini-graph-card
+        name: Distance (24h)
+        entities:
+          - entity: sensor.wspr_${CALL_LOWER}_max_distance
+            name: Max
+            color: "#e91e63"
+          - entity: sensor.wspr_${CALL_LOWER}_average_distance
+            name: Avg
+            color: "#9c27b0"
+        hours_to_show: 24
+        points_per_hour: 4
+        line_width: 2
+        show:
+          labels: true
+          legend: true
+          state: true
+    column_span: 1

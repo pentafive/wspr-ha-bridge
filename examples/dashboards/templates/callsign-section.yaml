@@ -1,6 +1,6 @@
   - cards:
       - type: heading
-        heading: ${CALLSIGN}
+        heading: ${CALLSIGN} Station
         heading_style: title
       - type: horizontal-stack
         cards:
@@ -75,7 +75,7 @@
           - type: horizontal-stack
             cards:
               - type: custom:mushroom-template-card
-                primary: Spots/Hr
+                primary: Spots/Hour
                 secondary: "{{ states('sensor.wspr_${CALL_LOWER}_spots_per_hour') }}"
                 icon: mdi:speedometer
                 layout: horizontal
@@ -96,7 +96,31 @@
                   legend: false
                   labels: false
                 height: 80
-      # Extended Metrics
+          - type: horizontal-stack
+            cards:
+              - type: custom:mushroom-template-card
+                primary: Last Hour
+                secondary: "{{ states('sensor.wspr_${CALL_LOWER}_spots_last_hour') }}"
+                icon: mdi:clock-outline
+                layout: horizontal
+                entity: sensor.wspr_${CALL_LOWER}_spots_last_hour
+                icon_color: "#00bcd4"
+                tap_action:
+                  action: more-info
+              - type: custom:mini-graph-card
+                entities:
+                  - sensor.wspr_${CALL_LOWER}_spots_last_hour
+                hours_to_show: 24
+                points_per_hour: 4
+                line_color: "#00bcd4"
+                show:
+                  name: false
+                  icon: false
+                  state: false
+                  legend: false
+                  labels: false
+                height: 80
+      # Propagation Metrics
       - type: horizontal-stack
         cards:
           - type: custom:mushroom-template-card
@@ -117,72 +141,6 @@
             icon_color: "#00bcd4"
             tap_action:
               action: more-info
-          - type: custom:mushroom-template-card
-            primary: TX Power
-            secondary: "{{ states('sensor.wspr_${CALL_LOWER}_average_tx_power_watts') }} W"
-            icon: mdi:lightning-bolt
-            layout: horizontal
-            entity: sensor.wspr_${CALL_LOWER}_average_tx_power_watts
-            icon_color: "#ff5722"
-            tap_action:
-              action: more-info
-      - type: vertical-stack
-        cards:
-          - type: horizontal-stack
-            cards:
-              - type: custom:mushroom-template-card
-                primary: Avg SNR
-                secondary: "{{ states('sensor.wspr_${CALL_LOWER}_average_snr') }} dB"
-                icon: mdi:signal
-                layout: horizontal
-                icon_color: "#ffc107"
-                entity: sensor.wspr_${CALL_LOWER}_average_snr
-                tap_action:
-                  action: more-info
-              - type: custom:mini-graph-card
-                entities:
-                  - entity: sensor.wspr_${CALL_LOWER}_average_snr
-                    color: "#ffc107"
-                hours_to_show: 24
-                points_per_hour: 4
-                color_thresholds:
-                  - value: -15
-                    color: "#f44336"
-                  - value: -10
-                    color: "#ffc107"
-                  - value: -5
-                    color: "#8bc34a"
-                show:
-                  name: false
-                  icon: false
-                  state: false
-                  legend: false
-                  labels: false
-                height: 80
-          - type: horizontal-stack
-            cards:
-              - type: custom:mushroom-template-card
-                primary: Max Distance
-                secondary: "{{ states('sensor.wspr_${CALL_LOWER}_max_distance') | round(0) }} km"
-                icon: mdi:map-marker-distance
-                layout: horizontal
-                icon_color: "#e91e63"
-                entity: sensor.wspr_${CALL_LOWER}_max_distance
-                tap_action:
-                  action: more-info
-              - type: custom:mini-graph-card
-                entities:
-                  - entity: sensor.wspr_${CALL_LOWER}_max_distance
-                    color: "#e91e63"
-                hours_to_show: 24
-                points_per_hour: 4
-                show:
-                  name: false
-                  icon: false
-                  state: false
-                  legend: false
-                  labels: false
-                height: 80
       # Farthest Station
       - type: custom:mushroom-template-card
         primary: Farthest Station
@@ -195,16 +153,15 @@
         icon_color: "#e91e63"
         tap_action:
           action: more-info
-      - type: horizontal-stack
-        cards:
-          - type: custom:mushroom-template-card
-            primary: Feed
-            secondary: "{{ states('sensor.wspr_${CALL_LOWER}_feed_status') }}"
-            icon: mdi:heart-pulse
-            layout: horizontal
-            icon_color: >-
-              {{ '#4caf50' if 'healthy' in states('sensor.wspr_${CALL_LOWER}_feed_status') else '#ff9800' }}
-            entity: sensor.wspr_${CALL_LOWER}_feed_status
-            tap_action:
-              action: more-info
+      # Feed Status
+      - type: custom:mushroom-template-card
+        primary: Feed Status
+        secondary: "{{ states('sensor.wspr_${CALL_LOWER}_feed_status') }}"
+        icon: mdi:heart-pulse
+        layout: horizontal
+        icon_color: >-
+          {{ '#4caf50' if 'healthy' in states('sensor.wspr_${CALL_LOWER}_feed_status') else '#ff9800' }}
+        entity: sensor.wspr_${CALL_LOWER}_feed_status
+        tap_action:
+          action: more-info
     column_span: 1
