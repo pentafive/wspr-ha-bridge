@@ -13,13 +13,13 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import UnitOfLength
+from homeassistant.const import EntityCategory, UnitOfLength
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import CONF_CALLSIGN, DOMAIN, HF_BANDS
+from .const import ATTRIBUTION, CONF_CALLSIGN, DOMAIN, HF_BANDS, VERSION
 from .coordinator import WSPRCoordinator, WSPRData
 
 
@@ -162,9 +162,18 @@ SENSOR_DESCRIPTIONS: tuple[WSPRSensorEntityDescription, ...] = (
         value_fn=lambda data: data.propagation_score,
     ),
     WSPRSensorEntityDescription(
+        key="unique_countries",
+        name="Unique Countries",
+        icon="mdi:earth",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda data: data.unique_countries,
+        attr_fn=lambda data: {"countries": data.countries_list},
+    ),
+    WSPRSensorEntityDescription(
         key="feed_status",
         name="Feed Status",
         icon="mdi:cloud-check",
+        entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda data: data.health.feed_status,
         attr_fn=lambda data: {
             "reason": data.health.feed_status_reason,
@@ -235,6 +244,7 @@ class WSPRSensor(CoordinatorEntity[WSPRCoordinator], SensorEntity):
 
     entity_description: WSPRSensorEntityDescription
     _attr_has_entity_name = True
+    _attr_attribution = ATTRIBUTION
 
     def __init__(
         self,
@@ -256,7 +266,7 @@ class WSPRSensor(CoordinatorEntity[WSPRCoordinator], SensorEntity):
             name=f"WSPR {self._callsign}",
             manufacturer="WSPR.live",
             model="WSPR Monitor",
-            sw_version="1.0.0",
+            sw_version=VERSION,
             configuration_url="https://wspr.live",
         )
 
@@ -279,6 +289,7 @@ class WSPRBandSensor(CoordinatorEntity[WSPRCoordinator], SensorEntity):
     _attr_has_entity_name = True
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_icon = "mdi:sine-wave"
+    _attr_attribution = ATTRIBUTION
 
     def __init__(
         self,
@@ -301,7 +312,7 @@ class WSPRBandSensor(CoordinatorEntity[WSPRCoordinator], SensorEntity):
             name=f"WSPR {self._callsign}",
             manufacturer="WSPR.live",
             model="WSPR Monitor",
-            sw_version="1.0.0",
+            sw_version=VERSION,
             configuration_url="https://wspr.live",
         )
 
@@ -319,6 +330,8 @@ class WSPRBandSensor(CoordinatorEntity[WSPRCoordinator], SensorEntity):
             return None
         return {
             "unique_stations": band_stats.unique_stations,
+            "unique_countries": band_stats.unique_countries,
+            "countries": band_stats.countries_list,
             "avg_snr": band_stats.avg_snr,
             "min_snr": band_stats.min_snr,
             "max_snr": band_stats.max_snr,

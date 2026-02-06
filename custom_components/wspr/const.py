@@ -3,6 +3,8 @@
 from typing import Final
 
 DOMAIN: Final = "wspr"
+VERSION: Final = "1.3.0"
+ATTRIBUTION: Final = "Data sourced from WSPRnet via WSPR.live"
 
 # Configuration keys
 CONF_CALLSIGN: Final = "callsign"

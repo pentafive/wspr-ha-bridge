@@ -6,7 +6,12 @@
   <a href="https://github.com/hacs/integration"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg" alt="HACS Custom"></a>
   <a href="https://github.com/pentafive/wspr-ha-bridge/releases"><img src="https://img.shields.io/github/v/release/pentafive/wspr-ha-bridge" alt="GitHub Release"></a>
   <a href="https://github.com/pentafive/wspr-ha-bridge/blob/main/LICENSE"><img src="https://img.shields.io/github/license/pentafive/wspr-ha-bridge" alt="License"></a>
+  <a href="https://buymeacoffee.com/pentafive"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-yellow?logo=buymeacoffee" alt="Buy Me a Coffee"></a>
 </p>
+
+> Data sourced from [WSPRnet](https://wsprnet.org) via [WSPR.live](https://wspr.live). Both services are volunteer-maintained and free for the amateur radio community.
+
+> **Disclaimer:** This project is independently developed and is not affiliated with, endorsed by, or connected to WSPRnet or WSPR.live.
 
 Bridge WSPR (Weak Signal Propagation Reporter) spot data from [WSPR.live](https://wspr.live) to Home Assistant for monitoring amateur radio propagation conditions.
 
@@ -183,9 +188,22 @@ Requires: mushroom cards, mini-graph-card, apexcharts-card (HACS Frontend)
 ### Related Bridges
 - **[pskr-ha-bridge](https://github.com/pentafive/pskr-ha-bridge)** - PSKReporter bridge
 
+## Support
+
+If you find this integration useful:
+- [Buy Me a Coffee](https://buymeacoffee.com/pentafive) — Support development of this and other HA integrations
+
+### Data Sources
+
+This integration uses data from the [WSPRnet](https://wsprnet.org) network, accessed through the [WSPR.live](https://wspr.live) community database. Both are volunteer-run services that are free for amateur radio operators.
+
 ## License
 
 This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENSE) file for details.
+
+## Disclaimer
+
+This project is independently developed and is not affiliated with, endorsed by, or connected to [WSPRnet](https://wsprnet.org) or [WSPR.live](https://wspr.live). WSPR spot data is sourced from the WSPR.live public database and originates from the WSPRnet network.
 
 ## Contributing
 

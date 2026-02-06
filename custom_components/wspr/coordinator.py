@@ -14,6 +14,12 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
+try:
+    from pyhamtools import LookupLib, Callinfo
+    HAS_PYHAMTOOLS = True
+except ImportError:
+    HAS_PYHAMTOOLS = False
+
 from .const import (
     CONF_BAND_FILTER,
     CONF_CALLSIGN,
@@ -81,6 +87,12 @@ class SpotData:
     band: str
     mode: str
     timestamp: float
+    tx_dxcc: str = ""
+    rx_dxcc: str = ""
+    tx_country: str = ""
+    rx_country: str = ""
+    tx_continent: str = ""
+    rx_continent: str = ""
 
 
 @dataclass
@@ -108,6 +120,8 @@ class BandStats:
     avg_distance_km: float = 0.0
     max_distance_km: float = 0.0
     avg_power: float = 0.0
+    unique_countries: int = 0
+    countries_list: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -151,6 +165,7 @@ class WSPRData:
     min_snr: int = 0
     max_snr: int = 0
     unique_countries: int = 0
+    countries_list: list[str] = field(default_factory=list)
     farthest_station: str = ""
     farthest_station_distance: float = 0.0
 
@@ -204,6 +219,10 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
         self._startup_time = time.time()
         self._global_stats = GlobalStats()
 
+        # DXCC lookup (initialized on first update via executor)
+        self._callinfo: Any = None
+        self._dxcc_initialized = False
+
         self.data = WSPRData()
 
     @property
@@ -218,6 +237,11 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
 
     async def _async_update_data(self) -> WSPRData:
         """Fetch data from WSPR.live."""
+        # Initialize DXCC lookup on first run (in executor to avoid blocking)
+        if not self._dxcc_initialized:
+            self._dxcc_initialized = True
+            await self._init_dxcc_lookup()
+
         now = time.time()
 
         # Only poll WSPR.live at configured interval
@@ -233,6 +257,39 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
 
         # Always recalculate statistics
         return self._calculate_statistics()
+
+    async def _init_dxcc_lookup(self) -> None:
+        """Initialize pyhamtools DXCC lookup in executor."""
+        if not HAS_PYHAMTOOLS:
+            _LOGGER.info("pyhamtools not available, DXCC lookups disabled")
+            return
+        try:
+            self._callinfo = await self.hass.async_add_executor_job(
+                self._setup_dxcc
+            )
+            _LOGGER.info("DXCC lookup initialized successfully")
+        except Exception as err:
+            _LOGGER.warning("Could not initialize DXCC lookup: %s", err)
+
+    @staticmethod
+    def _setup_dxcc() -> Any:
+        """Set up pyhamtools DXCC lookup (runs in executor)."""
+        lookuplib = LookupLib(lookuptype="countryfile")
+        return Callinfo(lookuplib)
+
+    def _resolve_dxcc(self, callsign: str) -> tuple[str, str, str]:
+        """Resolve callsign to (dxcc_code, country, continent)."""
+        if not self._callinfo or not callsign:
+            return "", "", ""
+        try:
+            info = self._callinfo.get_all(callsign)
+            return (
+                str(info.get("adif", "")),
+                info.get("country", ""),
+                info.get("continent", ""),
+            )
+        except Exception:
+            return "", "", ""
 
     async def _fetch_spots(self) -> None:
         """Fetch spots from WSPR.live."""
@@ -256,10 +313,16 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
                 self._health.last_fetch_time = time.time()
                 _LOGGER.debug("Fetched %d spots for %s mode", len(spots), direction)
 
+            except aiohttp.ClientError as err:
+                self._health.fetch_errors += 1
+                raise UpdateFailed(
+                    f"Cannot connect to WSPR.live ({err.__class__.__name__}): {err}"
+                ) from err
             except Exception as err:
                 self._health.fetch_errors += 1
-                _LOGGER.error("Failed to fetch WSPR spots: %s", err)
-                raise UpdateFailed(f"Failed to fetch WSPR data: {err}") from err
+                raise UpdateFailed(
+                    f"Failed to fetch WSPR data: {err}"
+                ) from err
 
     async def _query_wspr_live(self, direction: str) -> list[SpotData]:
         """Query WSPR.live ClickHouse database."""
@@ -304,9 +367,14 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
                 band_mhz = row.get("band", 0)
                 mode_code = row.get("code", 1)
 
+                tx_call = row.get("tx_sign", "")
+                rx_call = row.get("rx_sign", "")
+                tx_dxcc, tx_country, tx_continent = self._resolve_dxcc(tx_call)
+                rx_dxcc, rx_country, rx_continent = self._resolve_dxcc(rx_call)
+
                 spot = SpotData(
-                    tx_callsign=row.get("tx_sign", ""),
-                    rx_callsign=row.get("rx_sign", ""),
+                    tx_callsign=tx_call,
+                    rx_callsign=rx_call,
                     tx_locator=row.get("tx_loc", ""),
                     rx_locator=row.get("rx_loc", ""),
                     frequency=float(row.get("frequency", 0)),
@@ -317,6 +385,12 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
                     band=get_band_name(band_mhz),
                     mode=get_mode_name(mode_code),
                     timestamp=timestamp,
+                    tx_dxcc=tx_dxcc,
+                    rx_dxcc=rx_dxcc,
+                    tx_country=tx_country,
+                    rx_country=rx_country,
+                    tx_continent=tx_continent,
+                    rx_continent=rx_continent,
                 )
                 spots.append(spot)
             except (KeyError, ValueError, TypeError) as err:
@@ -425,6 +499,16 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
                 if spot.rx_callsign.upper() not in self._callsign_allow:
                     return False
 
+        # Country block list (DXCC codes)
+        if self._country_block:
+            if spot.tx_dxcc in self._country_block or spot.rx_dxcc in self._country_block:
+                return False
+
+        # Country allow list (DXCC codes)
+        if self._country_allow:
+            if spot.tx_dxcc not in self._country_allow and spot.rx_dxcc not in self._country_allow:
+                return False
+
         return True
 
     def _cleanup_old_spots(self) -> None:
@@ -482,6 +566,8 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
 
         # Calculate statistics
         unique_stations: set[str] = set()
+        countries: set[str] = set()
+        band_countries: dict[str, set[str]] = defaultdict(set)
         band_counts: dict[str, int] = defaultdict(int)
         mode_counts: dict[str, int] = defaultdict(int)
         total_snr = 0
@@ -491,11 +577,17 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
         band_spots: dict[str, list[SpotData]] = defaultdict(list)
 
         for spot in recent_spots:
-            # Track unique stations based on direction
+            # Track unique stations and countries based on direction
             if self._direction == DIRECTION_TX:
                 unique_stations.add(spot.tx_callsign)
+                if spot.tx_country:
+                    countries.add(spot.tx_country)
+                    band_countries[spot.band].add(spot.tx_country)
             else:
                 unique_stations.add(spot.rx_callsign)
+                if spot.rx_country:
+                    countries.add(spot.rx_country)
+                    band_countries[spot.band].add(spot.rx_country)
 
             band_counts[spot.band] += 1
             mode_counts[spot.mode] += 1
@@ -570,6 +662,7 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
                 else:
                     band_stations.add(spot.rx_callsign)
 
+            bc = band_countries.get(band, set())
             band_stats[band] = BandStats(
                 spots=len(spots_in_band),
                 unique_stations=len(band_stations),
@@ -579,6 +672,8 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
                 avg_distance_km=round(sum(band_distances) / len(band_distances), 1) if band_distances else 0.0,
                 max_distance_km=max(band_distances) if band_distances else 0.0,
                 avg_power=round(sum(band_powers) / len(band_powers), 1) if band_powers else 0.0,
+                unique_countries=len(bc),
+                countries_list=sorted(bc),
             )
 
         # Update health with last spot time
@@ -603,6 +698,8 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
             avg_distance_km=round(avg_distance, 1),
             min_snr=min_snr,
             max_snr=max_snr,
+            unique_countries=len(countries),
+            countries_list=sorted(countries),
             farthest_station=farthest_station,
             farthest_station_distance=round(farthest_distance, 1),
             band_stats=band_stats,

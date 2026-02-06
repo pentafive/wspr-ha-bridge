@@ -5,6 +5,35 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-02-06
+
+### Added
+
+**DXCC Country Resolution**
+- Callsign-to-country lookup via pyhamtools (DXCC code, country name, continent)
+- New `Unique Countries` sensor with `countries` attribute listing all countries seen
+- Per-band sensors now include `unique_countries` and `countries` in attributes
+- Country allow/block filtering now functional (was declared but not implemented in v1.0.0)
+
+**Attribution & Sponsorship**
+- Data source attribution on all sensors: "Data sourced from WSPRnet via WSPR.live"
+- Non-affiliation disclaimer and data source credits in README
+- Buy Me a Coffee support link
+- `.github/FUNDING.yml` for GitHub sponsor button
+
+### Fixed
+
+- Consolidated duplicate error logging in coordinator (2 log entries per failure reduced to 1)
+- Specific error class for connection failures (aiohttp.ClientError) with clearer messages
+- Feed status sensor correctly categorized as diagnostic entity
+
+### Changed
+
+- Version synced across all components (manifest.json, sensor.py, wspr-ha-bridge.py)
+- pyhamtools added as a dependency for DXCC resolution
+
+---
+
 ## [1.2.0] - 2026-01-25
 
 ### Removed
