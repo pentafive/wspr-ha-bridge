@@ -629,12 +629,12 @@ def update_band_stats_task():
         if direction == "rx":
             # RX: We are transmitter, others received us
             dir_spots_interval = [s for s in spots_in_interval if s[4] == MY_CALLSIGN]
-            station_idx = 5  # receiver callsign
+            _ = 5  # receiver callsign index (used in aggregator loop below)
             unique_station_metric = "unique_receivers"
         else:
             # TX: We are receiver, we heard others
             dir_spots_interval = [s for s in spots_in_interval if s[5] == MY_CALLSIGN]
-            station_idx = 4  # sender callsign
+            _ = 4  # sender callsign index (used in aggregator loop below)
             unique_station_metric = "unique_senders"
 
         if DEBUG_MODE:
@@ -830,12 +830,12 @@ def process_spot(spot, direction):
         # Validate required fields
         if not all([sender_call_orig, receiver_call_orig, isinstance(snr, (int, float)), band]):
             if DEBUG_MODE:
-                print(f"DEBUG: Skipping spot with missing required fields")
+                print("DEBUG: Skipping spot with missing required fields")
             return
 
         # Determine spot direction based on callsign
         is_rx_spot = (sender_call_orig == MY_CALLSIGN)  # We transmitted, they received
-        is_tx_spot = (receiver_call_orig == MY_CALLSIGN)  # They transmitted, we received
+        _ = (receiver_call_orig == MY_CALLSIGN)  # is_tx_spot: They transmitted, we received
 
         # Geo calculations
         dist_km = distance  # WSPR.live provides distance
@@ -1099,7 +1099,7 @@ def on_disconnect_ha(client, userdata, flags, rc, properties=None):
     if rc != 0:
         print(f"WARNING: Unexpected disconnection from Home Assistant Broker! Result code: {rc}. Will attempt to reconnect.")
     else:
-        print(f"INFO: Disconnected from Home Assistant Broker normally.")
+        print("INFO: Disconnected from Home Assistant Broker normally.")
 
 
 # ==============================================================================
@@ -1164,7 +1164,7 @@ def run_test_mode():
                 try:
                     info = callinfo.get_all(get_base_callsign(remote_call) or remote_call)
                     country = info.get('country', 'Unknown')[:15]
-                except:
+                except Exception:
                     pass
 
             print(f"{timestamp:<20} {tx_call:<12} {rx_call:<12} {band_name:<6} {snr:>5} {power:>5}dBm {distance:>6}km {country:<15}")
