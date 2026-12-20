@@ -1,13 +1,15 @@
 {
   "domain": "wspr",
   "name": "WSPR HA Bridge",
+  "categories": ["diy_makers.web_data_connectors"],
   "codeowners": ["@pentafive"],
   "config_flow": true,
+  "connectivity": ["cloud"],
   "dependencies": [],
   "documentation": "https://github.com/pentafive/wspr-ha-bridge",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/pentafive/wspr-ha-bridge/issues",
-  "requirements": ["aiohttp>=3.8.0", "pyhamtools>=0.8.0"],
-  "version": "1.3.0"
+  "requirements": ["pyhamtools>=0.8.0"],
+  "version": "1.3.1"
 }

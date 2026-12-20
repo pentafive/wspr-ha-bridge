@@ -51,7 +51,7 @@ DEBUG_MODE = str_to_bool(os.getenv('DEBUG_MODE', 'False'))
 # --- WSPR.live Data Source ---
 # ==============================================================================
 
-WSPR_LIVE_URL = os.getenv('WSPR_LIVE_URL', 'http://db1.wspr.live/')
+WSPR_LIVE_URL = os.getenv('WSPR_LIVE_URL', 'https://db1.wspr.live/')
 POLL_INTERVAL_SECONDS = str_to_int(
     os.getenv('POLL_INTERVAL_SECONDS'),
     default=150  # 2.5 minutes - aligns with WSPR 2-min TX cycle

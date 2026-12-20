@@ -95,7 +95,7 @@ WSPR.live tracks multiple WSPR variants via the `code` field:
 | 2 | WSPR-15 | 15 min | Legacy long-duration mode |
 | 3 | FST4W-120 | 120s | New mode, better weak signal |
 | 4 | FST4W-300 | 300s | Very weak signal testing |
-| 6 | FST4W-900 | 900s | Extreme weak signal |
+| 5 | FST4W-900 | 900s | Extreme weak signal |
 | 8 | FST4W-1800 | 1800s | LF/MF propagation studies |
 
 **Note:** FST4W modes are part of WSJT-X and offer improved performance on LF/MF bands.

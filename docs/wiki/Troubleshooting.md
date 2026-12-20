@@ -2,7 +2,7 @@
 
 Common issues and solutions for wspr-ha-bridge.
 
-## HACS Integration Issues
+## Home Assistant Integration Issues
 
 ### Sensors Not Appearing
 
@@ -20,7 +20,7 @@ Common issues and solutions for wspr-ha-bridge.
 
 3. **Verify WSPR.live connectivity:**
    ```bash
-   curl "http://db1.wspr.live/?query=SELECT%20count()%20FROM%20rx%20LIMIT%201%20FORMAT%20JSON"
+   curl "https://db1.wspr.live/?query=SELECT%20count()%20FROM%20rx%20LIMIT%201%20FORMAT%20JSON"
    ```
 
 4. **Check callsign activity:**
@@ -35,7 +35,7 @@ Common issues and solutions for wspr-ha-bridge.
 **Solutions:**
 
 1. **Update to latest version:**
-   HACS > Updates > wspr-ha-bridge
+   Settings > Marketplace (HACS > Updates on Home Assistant older than 2026.11) > wspr-ha-bridge
 
 2. **Clear browser cache:**
    Hard refresh (Ctrl+Shift+R) on the integrations page
@@ -74,18 +74,18 @@ Common issues and solutions for wspr-ha-bridge.
 
 1. **Check WSPR.live availability:**
    ```bash
-   curl "http://db1.wspr.live/?query=SELECT%20count()%20FROM%20rx%20LIMIT%201%20FORMAT%20JSON"
+   curl "https://db1.wspr.live/?query=SELECT%20count()%20FROM%20rx%20LIMIT%201%20FORMAT%20JSON"
    ```
    Expected: JSON response with count
 
 2. **Check your callsign has activity:**
    ```bash
-   curl "http://db1.wspr.live/?query=SELECT%20count()%20FROM%20rx%20WHERE%20tx_sign='W1ABC'%20AND%20time%20%3E%20now()%20-%20INTERVAL%2024%20HOUR%20FORMAT%20JSON"
+   curl "https://db1.wspr.live/?query=SELECT%20count()%20FROM%20rx%20WHERE%20tx_sign='W1ABC'%20AND%20time%20%3E%20now()%20-%20INTERVAL%2024%20HOUR%20FORMAT%20JSON"
    ```
    If count is 0, your station hasn't been heard recently.
 
 3. **Verify network connectivity:**
-   Home Assistant must be able to reach `db1.wspr.live` on port 80.
+   Home Assistant must be able to reach `db1.wspr.live` on port 443 (HTTPS).
 
 4. **Check for rate limiting:**
    WSPR.live allows 20 requests/minute. The bridge uses ~0.4/min, so this shouldn't trigger.

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/hacs/integration"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg" alt="HACS Custom"></a>
+  <a href="https://www.home-assistant.io/integrations/marketplace"><img src="https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg" alt="Home Assistant Marketplace"></a>
   <a href="https://github.com/pentafive/wspr-ha-bridge/releases"><img src="https://img.shields.io/github/v/release/pentafive/wspr-ha-bridge" alt="GitHub Release"></a>
   <a href="https://github.com/pentafive/wspr-ha-bridge/blob/main/LICENSE"><img src="https://img.shields.io/github/license/pentafive/wspr-ha-bridge" alt="License"></a>
   <a href="https://buymeacoffee.com/pentafive"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-yellow?logo=buymeacoffee" alt="Buy Me a Coffee"></a>
@@ -18,7 +18,7 @@ Bridge WSPR (Weak Signal Propagation Reporter) spot data from [WSPR.live](https:
 ## Features
 
 - **Real-time WSPR monitoring** - Track your WSPR transmissions and receptions
-- **Dual deployment** - Install via HACS (native integration) or Docker (external bridge)
+- **Dual deployment** - Native Home Assistant integration or Docker (external bridge)
 - **Rich statistics** - Per-band metrics, distance stats, propagation scores
 - **Global network stats** - Network-wide activity and max distances
 - **Mode tracking** - WSPR-2, WSPR-15, and FST4W mode detection
@@ -28,16 +28,25 @@ Bridge WSPR (Weak Signal Propagation Reporter) spot data from [WSPR.live](https:
 
 ## Installation
 
-### Option A: HACS Integration (Recommended)
+### Option A: Home Assistant Integration (Recommended)
 
 Native Home Assistant integration with UI-based configuration.
 
-1. Open HACS in Home Assistant
-2. Click the menu (⋮) → Custom repositories
-3. Add `https://github.com/pentafive/wspr-ha-bridge` as Integration
-4. Click Install
-5. Restart Home Assistant
-6. Go to Settings → Devices & Services → Add Integration → WSPR
+<!-- ha-marketplace:exclude-start -->
+Install it from the Home Assistant Marketplace:
+
+1. Open **Settings → Marketplace** and select **Add from link**
+2. Enter `https://github.com/pentafive/wspr-ha-bridge` and select **Add**
+3. Open "WSPR HA Bridge" in the list and select **Install**
+4. Restart Home Assistant if asked
+
+On Home Assistant older than 2026.11, use HACS instead: add the same URL under **Custom repositories** as an Integration, install it, and restart.
+
+Then set it up:
+<!-- ha-marketplace:exclude-end -->
+
+1. Go to Settings → Devices & Services → Add Integration
+2. Search for "WSPR" and configure
 
 ### Option B: Docker Container
 
@@ -71,7 +80,7 @@ docker compose up -d
         ┌────────────────────────────────┐
         │         wspr-ha-bridge         │
         │  ┌─────────────┬─────────────┐ │
-        │  │ HACS        │ Docker      │ │
+        │  │ Integration │ Docker      │ │
         │  │ Integration │ Container   │ │
         │  │ (native)    │ (MQTT)      │ │
         │  └─────────────┴─────────────┘ │
@@ -88,11 +97,11 @@ docker compose up -d
 
 ## Deployment Comparison
 
-| Feature | HACS Integration | Docker Container |
+| Feature | Integration | Docker Container |
 |---------|------------------|------------------|
-| Installation | HACS UI | docker compose |
+| Installation | Marketplace (or HACS) | docker compose |
 | Configuration | Home Assistant UI | Environment variables |
-| Updates | HACS automatic | Manual pull |
+| Updates | Offered in Home Assistant | Manual pull |
 | Resource usage | Inside HA | Separate container |
 | MQTT required | No | Yes |
 | Best for | Most users | Separate hardware, advanced users |
@@ -127,7 +136,7 @@ docker compose up -d
 ## Data Source
 
 This bridge uses the [WSPR.live](https://wspr.live) public ClickHouse database:
-- **Database**: `http://db1.wspr.live/`
+- **Database**: `https://db1.wspr.live/`
 - **Data latency**: ~2-3 minutes from real-time
 - **Rate limit**: 20 requests/minute (this bridge uses ~0.4 req/min)
 - **Historical data**: 2.7+ billion spots
@@ -156,7 +165,7 @@ Options:
 - `--no-bands` - Exclude per-band breakdown
 - `-o FILE` - Save to file instead of stdout
 
-Requires: mushroom cards, mini-graph-card, apexcharts-card (HACS Frontend)
+Requires: mushroom cards, mini-graph-card, apexcharts-card (install from the Marketplace; HACS on older Home Assistant)
 
 ## Comparison with pskr-ha-bridge
 
@@ -168,7 +177,7 @@ Requires: mushroom cards, mini-graph-card, apexcharts-card (HACS Frontend)
 | Modes | FT8, FT4, CW, etc. | WSPR, FST4W |
 | Extra Data | — | Power (dBm/W), drift |
 | Global Stats | Yes | Yes |
-| Deployment | HACS + Docker | HACS + Docker |
+| Deployment | Integration + Docker | Integration + Docker |
 
 ## WSPR Ecosystem
 

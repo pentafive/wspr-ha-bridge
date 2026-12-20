@@ -3,7 +3,7 @@
 from typing import Final
 
 DOMAIN: Final = "wspr"
-VERSION: Final = "1.3.0"
+VERSION: Final = "1.3.1"
 ATTRIBUTION: Final = "Data sourced from WSPRnet via WSPR.live"
 
 # Configuration keys
@@ -31,7 +31,7 @@ DEFAULT_STATS_WINDOW: Final = 900  # 15 minutes
 DEFAULT_SPOT_TTL: Final = 3600  # 1 hour
 
 # WSPR.live configuration
-WSPR_LIVE_URL: Final = "http://db1.wspr.live/"
+WSPR_LIVE_URL: Final = "https://db1.wspr.live/"
 WSPR_QUERY_MINUTES: Final = 5  # Query last 5 minutes of spots
 
 # Update interval for HA coordinator
@@ -62,13 +62,14 @@ WSPR_BAND_NAMES: Final = {
     1296: "23cm",
 }
 
-# WSPR mode code mapping (from wspr.live 'code' field)
+# WSPR mode code mapping: the wsprnet.org "code" in use since 2023-01-16,
+# from the mode table at https://wspr.live
 WSPR_MODE_NAMES: Final = {
     1: "WSPR-2",
     2: "WSPR-15",
     3: "FST4W-120",
     4: "FST4W-300",
-    6: "FST4W-900",
+    5: "FST4W-900",
     8: "FST4W-1800",
 }
 

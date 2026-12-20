@@ -28,9 +28,9 @@ See [`examples/dashboards/README.md`](../../examples/dashboards/README.md) for f
 - [Automations](#automations)
 - [Entity Naming](#entity-naming)
 
-## Required HACS Frontend Cards
+## Required Frontend Cards
 
-For the full dashboard experience, install these cards from HACS:
+For the full dashboard experience, install these cards from the Marketplace (HACS on Home Assistant older than 2026.11):
 
 | Card | Purpose | Install |
 |------|---------|---------|

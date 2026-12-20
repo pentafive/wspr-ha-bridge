@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.1] - 2026-12-20
+
+### Fixed
+- **FST4W-900 spots were labelled `Mode-5`.** The mode table had code 6 for FST4W-900; [wspr.live](https://wspr.live) documents it as 5.
+
+### Added
+- **Marketplace metadata** - `categories` and `connectivity` in the manifest, and brand images in `custom_components/wspr/brand/` so the Home Assistant Marketplace can show them before install.
+
+### Changed
+- Queries go to wspr.live over **HTTPS** (`https://db1.wspr.live/`), as its documentation now shows. Home Assistant needs to reach `db1.wspr.live` on port 443, no longer port 80. The Docker bridge default changes too; a `WSPR_LIVE_URL` you have set is kept.
+- Minimum Home Assistant version is now **2024.12** (`hacs.json`), the first release that provides what the options flow uses.
+- `aiohttp` removed from the manifest requirements (Home Assistant already provides it).
+- README and wiki install steps describe the Home Assistant Marketplace (HACS on Home Assistant older than 2026.11).
+- CI: an explicit Ruff rule set (`ruff.toml`) so a new Ruff release cannot change what is checked; weekly and manual runs of the validation workflows.
+
+---
+
 ## [1.3.0] - 2026-02-06
 
 ### Added

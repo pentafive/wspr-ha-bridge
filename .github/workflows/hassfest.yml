@@ -1,4 +1,4 @@
-name: Hassfest Validation
+name: Hassfest
 
 on:
   push:
@@ -7,14 +7,19 @@ on:
   pull_request:
     branches:
       - main
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  hassfest:
-    name: Hassfest
+  validate:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v7
 
-      - name: Run hassfest
+      - name: Hassfest Validation
         uses: home-assistant/actions/hassfest@master

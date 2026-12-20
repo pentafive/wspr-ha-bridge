@@ -11,7 +11,7 @@ services:
       # Debugging
       - DEBUG_MODE=${DEBUG_MODE:-False}
       # WSPR.live Data Source
-      - WSPR_LIVE_URL=${WSPR_LIVE_URL:-http://db1.wspr.live/}
+      - WSPR_LIVE_URL=${WSPR_LIVE_URL:-https://db1.wspr.live/}
       - POLL_INTERVAL_SECONDS=${POLL_INTERVAL_SECONDS:-150}
       # Home Assistant MQTT Broker (REQUIRED)
       - HA_MQTT_BROKER=${HA_MQTT_BROKER}
