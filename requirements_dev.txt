@@ -1,0 +1,16 @@
+# Development dependencies
+ruff>=0.1.0
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
+# Pins a matching Home Assistant release and provides the hass test fixtures
+pytest-homeassistant-custom-component>=0.13.300
+# habluetooth 10 (2026-12-20) removed a function the Home Assistant test
+# fixtures patch, which fails every test at setup. Drop this line once the
+# plugin above supports it.
+habluetooth<10
+
+# Runtime dependency of the Docker bridge
+requests>=2.28.0
+
+# Requirement of the integration
+pyhamtools>=0.8.0

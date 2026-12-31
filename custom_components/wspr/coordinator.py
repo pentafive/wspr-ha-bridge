@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import time
 from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import timedelta
 from typing import Any
@@ -64,6 +65,20 @@ def get_mode_name(mode_code: int) -> str:
     return WSPR_MODE_NAMES.get(mode_code, f"Mode-{mode_code}")
 
 
+def country_filter(entries: Iterable[str]) -> set[str]:
+    """Normalise country filter entries: names in upper case, DXCC numbers without zeros."""
+    cleaned = (entry.strip().upper() for entry in entries)
+    return {str(int(e)) if e.isdecimal() else e for e in cleaned if e}
+
+
+def is_country_code(entry: str) -> bool:
+    """Tell whether an entry looks like a code such as US or DEU, which cannot match.
+
+    The help text asked for these up to v1.3.1. No DXCC entity has so short a name.
+    """
+    return len(entry) <= 3 and not entry.isdecimal()
+
+
 def dbm_to_watts(dbm: float) -> float:
     """Convert dBm to Watts."""
     if dbm == 0:
@@ -102,10 +117,11 @@ class GlobalStats:
     total_spots: int = 0
     unique_transmitters: int = 0
     unique_receivers: int = 0
-    max_distance_km: float = 0.0
-    avg_distance_km: float = 0.0
+    max_distance_km: float | None = 0.0  # None without any spots
+    avg_distance_km: float | None = 0.0
     most_active_band: str = "Unknown"
     most_active_mode: str = "Unknown"
+    fetched: bool = False  # the figures above are real, not just the starting zeros
 
 
 @dataclass
@@ -205,8 +221,14 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
         self._band_filter = entry.options.get(CONF_BAND_FILTER, [])
         self._callsign_allow = {c.upper() for c in entry.options.get(CONF_CALLSIGN_ALLOW, [])}
         self._callsign_block = {c.upper() for c in entry.options.get(CONF_CALLSIGN_BLOCK, [])}
-        self._country_allow = {c.upper() for c in entry.options.get(CONF_COUNTRY_ALLOW, [])}
-        self._country_block = {c.upper() for c in entry.options.get(CONF_COUNTRY_BLOCK, [])}
+        self._country_allow = country_filter(entry.options.get(CONF_COUNTRY_ALLOW, []))
+        self._country_block = country_filter(entry.options.get(CONF_COUNTRY_BLOCK, []))
+        if codes := sorted(filter(is_country_code, self._country_allow | self._country_block)):
+            _LOGGER.warning(
+                "The country filters contain %s, which cannot match. Use country names "
+                "or DXCC entity numbers instead (Configure, on the integration's page)",
+                ", ".join(codes),
+            )
         self._enable_global_stats = entry.options.get(CONF_ENABLE_GLOBAL_STATS, DEFAULT_ENABLE_GLOBAL_STATS)
 
         self._spots: list[SpotData] = []
@@ -221,7 +243,7 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
 
         # DXCC lookup (initialized on first update via executor)
         self._callinfo: Any = None
-        self._dxcc_initialized = False
+        self._dxcc_failed = False
 
         self.data = WSPRData()
 
@@ -237,15 +259,13 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
 
     async def _async_update_data(self) -> WSPRData:
         """Fetch data from WSPR.live."""
-        # Initialize DXCC lookup on first run (in executor to avoid blocking)
-        if not self._dxcc_initialized:
-            self._dxcc_initialized = True
-            await self._init_dxcc_lookup()
-
         now = time.time()
 
         # Only poll WSPR.live at configured interval
         if now - self._last_poll_time >= self._poll_interval:
+            # Before every poll until it works: the country lists depend on it
+            if HAS_PYHAMTOOLS and self._callinfo is None:
+                await self._init_dxcc_lookup()
             await self._fetch_spots()
             self._last_poll_time = now
 
@@ -259,17 +279,25 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
         return self._calculate_statistics()
 
     async def _init_dxcc_lookup(self) -> None:
-        """Initialize pyhamtools DXCC lookup in executor."""
-        if not HAS_PYHAMTOOLS:
-            _LOGGER.info("pyhamtools not available, DXCC lookups disabled")
-            return
+        """Initialize pyhamtools DXCC lookup in executor (it downloads the country file)."""
         try:
             self._callinfo = await self.hass.async_add_executor_job(
                 self._setup_dxcc
             )
             _LOGGER.info("DXCC lookup initialized successfully")
+            # Spots from before this worked have no country, so filter those again
+            for spot in self._spots:
+                spot.tx_dxcc, spot.tx_country, spot.tx_continent = self._resolve_dxcc(spot.tx_callsign)
+                spot.rx_dxcc, spot.rx_country, spot.rx_continent = self._resolve_dxcc(spot.rx_callsign)
+            self._spots = [spot for spot in self._spots if self._should_include_spot(spot)]
         except Exception as err:
-            _LOGGER.warning("Could not initialize DXCC lookup: %s", err)
+            if not self._dxcc_failed:
+                self._dxcc_failed = True
+                _LOGGER.warning(
+                    "Could not download the country file (%s), so countries are unknown "
+                    "for now. Trying again at every poll",
+                    str(err) or type(err).__name__,
+                )
 
     @staticmethod
     def _setup_dxcc() -> Any:
@@ -424,11 +452,14 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
             rows = data.get("data", [])
             if rows:
                 row = rows[0]
-                self._global_stats.total_spots = int(row.get("total_spots", 0))
+                total = int(row.get("total_spots", 0))
+                # Without spots the average is null, and a distance means nothing
+                self._global_stats.total_spots = total
                 self._global_stats.unique_transmitters = int(row.get("unique_tx", 0))
                 self._global_stats.unique_receivers = int(row.get("unique_rx", 0))
-                self._global_stats.max_distance_km = float(row.get("max_dist", 0))
-                self._global_stats.avg_distance_km = float(row.get("avg_dist", 0))
+                self._global_stats.max_distance_km = float(row["max_dist"]) if total else None
+                self._global_stats.avg_distance_km = float(row["avg_dist"]) if total else None
+                self._global_stats.fetched = True
 
             # Query for most active band/mode
             query_active = """
@@ -499,17 +530,21 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
                 if spot.rx_callsign.upper() not in self._callsign_allow:
                     return False
 
-        # Country block list (DXCC codes)
-        if self._country_block:
-            if spot.tx_dxcc in self._country_block or spot.rx_dxcc in self._country_block:
-                return False
+        # Country lists: by name or DXCC entity number
+        country = self._other_country(spot)
+        if country & self._country_block:
+            return False
+        return not self._country_allow or bool(country & self._country_allow)
 
-        # Country allow list (DXCC codes)
-        if self._country_allow:
-            if spot.tx_dxcc not in self._country_allow and spot.rx_dxcc not in self._country_allow:
-                return False
+    def _other_country(self, spot: SpotData) -> set[str]:
+        """Return the other station's DXCC number and country name.
 
-        return True
+        Your own station is one end of every spot. Counting it would make a filter on
+        your own country match everything.
+        """
+        if spot.tx_callsign.upper() == self._callsign:
+            return {spot.rx_dxcc, spot.rx_country.upper()} - {""}
+        return {spot.tx_dxcc, spot.tx_country.upper()} - {""}
 
     def _cleanup_old_spots(self) -> None:
         """Remove spots older than TTL."""
@@ -552,7 +587,7 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
         self._cleanup_old_spots()
 
         if not self._spots:
-            return WSPRData(health=health)
+            return WSPRData(health=health, global_stats=self._global_stats)
 
         stats_cutoff = time.time() - self._stats_window
         recent_spots = [s for s in self._spots if s.timestamp > stats_cutoff]
@@ -562,6 +597,7 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
                 spots=self._spots,
                 total_spots=len(self._spots),
                 health=health,
+                global_stats=self._global_stats,
             )
 
         # Calculate statistics

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any
 
 import aiohttp
@@ -38,8 +39,14 @@ from .const import (
     HF_BANDS,
     WSPR_LIVE_URL,
 )
+from .coordinator import country_filter, is_country_code
 
 _LOGGER = logging.getLogger(__name__)
+
+# The callsign goes into the query to WSPR.live, so allow only letters, digits, and the
+# separators seen there: EA8/W1ABC, W1ABC/P, W1ABC-1 and SDR_W1ABC.
+CALLSIGN_REGEX = re.compile(r"[A-Z0-9]+(?:[/_-][A-Z0-9]+)*")
+CALLSIGN_MAX_LENGTH = 20
 
 DIRECTION_OPTIONS = {
     DIRECTION_RX: "RX - Who received your signal",
@@ -54,6 +61,8 @@ async def validate_callsign(callsign: str) -> dict[str, Any]:
 
     if not callsign:
         return {"error": "callsign_empty"}
+    if len(callsign) > CALLSIGN_MAX_LENGTH or not CALLSIGN_REGEX.fullmatch(callsign):
+        return {"error": "invalid_callsign"}
 
     # Test WSPR.live connectivity and check for recent spots
     query = f"""
@@ -148,6 +157,7 @@ class WSPROptionsFlow(OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> FlowResult:
         """Handle options flow."""
+        errors: dict[str, str] = {}
         if user_input is not None:
             # Convert comma-separated strings to lists for filters
             processed_input = dict(user_input)
@@ -155,9 +165,19 @@ class WSPROptionsFlow(OptionsFlow):
                 if key in processed_input and isinstance(processed_input[key], str):
                     items = [item.strip().upper() for item in processed_input[key].split(",") if item.strip()]
                     processed_input[key] = items
-            return self.async_create_entry(title="", data=processed_input)
+            for key in (CONF_COUNTRY_ALLOW, CONF_COUNTRY_BLOCK):
+                if any(map(is_country_code, country_filter(processed_input.get(key, [])))):
+                    errors[key] = "country_code"
+            if not errors:
+                return self.async_create_entry(title="", data=processed_input)
+            options = processed_input
+        else:
+            options = self.config_entry.options
 
-        options = self.config_entry.options
+        # A suggested value, unlike a default, can be cleared
+        def text_list(key: str) -> vol.Optional:
+            suggested = {"suggested_value": ", ".join(options.get(key, []))}
+            return vol.Optional(key, description=suggested)
 
         # Band filter options
         band_options = [{"value": band, "label": band} for band in HF_BANDS]
@@ -188,26 +208,15 @@ class WSPROptionsFlow(OptionsFlow):
                             mode=SelectSelectorMode.DROPDOWN,
                         )
                     ),
-                    vol.Optional(
-                        CONF_CALLSIGN_ALLOW,
-                        default=",".join(options.get(CONF_CALLSIGN_ALLOW, [])),
-                    ): str,
-                    vol.Optional(
-                        CONF_CALLSIGN_BLOCK,
-                        default=",".join(options.get(CONF_CALLSIGN_BLOCK, [])),
-                    ): str,
-                    vol.Optional(
-                        CONF_COUNTRY_ALLOW,
-                        default=",".join(options.get(CONF_COUNTRY_ALLOW, [])),
-                    ): str,
-                    vol.Optional(
-                        CONF_COUNTRY_BLOCK,
-                        default=",".join(options.get(CONF_COUNTRY_BLOCK, [])),
-                    ): str,
+                    text_list(CONF_CALLSIGN_ALLOW): str,
+                    text_list(CONF_CALLSIGN_BLOCK): str,
+                    text_list(CONF_COUNTRY_ALLOW): str,
+                    text_list(CONF_COUNTRY_BLOCK): str,
                     vol.Optional(
                         CONF_ENABLE_GLOBAL_STATS,
                         default=options.get(CONF_ENABLE_GLOBAL_STATS, DEFAULT_ENABLE_GLOBAL_STATS),
                     ): bool,
                 }
             ),
+            errors=errors,
         )

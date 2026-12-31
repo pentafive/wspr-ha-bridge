@@ -64,10 +64,13 @@ from config import (
 # ==============================================================================
 # --- Other Global Variables & Constants ---
 # ==============================================================================
-SCRIPT_VERSION = "1.3.0"
+SCRIPT_VERSION = "1.3.2"
 MAX_SPOT_HISTORY = 5000
 HTTP_TIMEOUT_SECONDS = 30
 HTTP_MAX_RETRIES = 3
+
+# DXCC numbers pyhamtools gives stations in the air (998) and at sea (999)
+NO_COUNTRY = {998, 999}
 
 # --- State Variables ---
 spot_session_stats = {}
@@ -78,18 +81,42 @@ seen_spots = {}  # Deduplication cache: key -> expiry_time
 lookuplib = None
 callinfo = None
 pyhamtools_lookups_ok = False
-try:
-    print("INFO: Initializing pyhamtools LookupLib...")
-    lookuplib = LookupLib(lookuptype="countryfile")
-    print("INFO: Initializing pyhamtools Callinfo...")
-    callinfo = Callinfo(lookuplib)
-    print("INFO: PyHamtools lookups initialized.")
-    pyhamtools_lookups_ok = True
-except Exception as e:
-    print(f"WARNING: Failed lookup init: {e}. Enrichment disabled.")
+
+
+def init_lookups():
+    """Download the country file. Tried again before every poll until it works."""
+    global lookuplib, callinfo, pyhamtools_lookups_ok
+    if pyhamtools_lookups_ok:
+        return
+    try:
+        print("INFO: Initializing pyhamtools lookups...")
+        lookuplib = LookupLib(lookuptype="countryfile")
+        callinfo = Callinfo(lookuplib)
+        pyhamtools_lookups_ok = True
+        print("INFO: PyHamtools lookups initialized.")
+    except Exception as e:
+        print(f"WARNING: Failed lookup init: {str(e) or type(e).__name__}. "
+              "Countries are unknown until it works.")
+
+
+init_lookups()
 
 
 # --- Helper Functions ---
+def lookup_country(callsign):
+    """Return (DXCC number, country, continent) for a callsign, or three times None.
+
+    The full callsign decides: EA8/DL1ABC is in the Canary Islands, not in Germany.
+    """
+    for call in (callsign, get_base_callsign(callsign)):
+        try:
+            info = callinfo.get_all(call)
+            return info.get('adif'), info.get('country'), info.get('continent')
+        except Exception:
+            continue
+    return None, None, None
+
+
 def sanitize_for_mqtt(input_string):
     """Sanitize string for use in MQTT topics."""
     if not isinstance(input_string, str):
@@ -102,8 +129,28 @@ def sanitize_for_mqtt(input_string):
 SAFE_MY_CALLSIGN = sanitize_for_mqtt(MY_CALLSIGN) if MY_CALLSIGN else ""
 ALLOW_CALLS_UPPER = {c.upper() for c in SPOT_ALLOW_CALLSIGNS}
 FILTERED_CALLS_UPPER = {c.upper() for c in SPOT_FILTERED_CALLSIGNS}
-ALLOW_COUNTRIES_SET = set(SPOT_ALLOW_COUNTRIES)
-FILTERED_COUNTRIES_SET = set(SPOT_FILTERED_COUNTRIES)
+
+
+def country_filter(entries):
+    """Normalise country filter entries: names in upper case, DXCC numbers without zeros."""
+    return {str(int(e)) if e.isdecimal() else e.upper() for e in entries}
+
+
+def other_country(sender, sender_adif, sender_country, receiver_adif, receiver_country):
+    """Return the other station's DXCC number and country name, for the country filters.
+
+    Your own station is one end of every spot. Counting it would make a filter on your
+    own country match everything.
+    """
+    if sender.upper() == MY_CALLSIGN.upper():
+        adif, country = receiver_adif, receiver_country
+    else:
+        adif, country = sender_adif, sender_country
+    return {str(adif or ""), (country or "").upper()} - {""}
+
+
+ALLOW_COUNTRIES_SET = country_filter(SPOT_ALLOW_COUNTRIES)
+FILTERED_COUNTRIES_SET = country_filter(SPOT_FILTERED_COUNTRIES)
 
 
 def get_base_callsign(full_callsign):
@@ -674,7 +721,7 @@ def update_band_stats_task():
             global_stations.add(station)
 
             adif_code = r_adif if direction == 'rx' else s_adif
-            if adif_code:
+            if adif_code and adif_code not in NO_COUNTRY:
                 global_adif_codes.add(adif_code)
                 band_adif_codes[band].add(adif_code)
 
@@ -873,31 +920,8 @@ def process_spot(spot, direction):
             pass
 
         # Country lookups
-        sender_country, sender_continent = None, None
-        receiver_country, receiver_continent = None, None
-        sender_adif, receiver_adif = None, None
-        base_sender_call = get_base_callsign(sender_call_orig)
-        base_receiver_call = get_base_callsign(receiver_call_orig)
-
-        if pyhamtools_lookups_ok and callinfo:
-            if base_sender_call:
-                try:
-                    sender_info = callinfo.get_all(base_sender_call)
-                    if sender_info:
-                        sender_country = sender_info.get('country')
-                        sender_continent = sender_info.get('continent')
-                        sender_adif = sender_info.get('adif')
-                except Exception:
-                    pass
-            if base_receiver_call:
-                try:
-                    receiver_info = callinfo.get_all(base_receiver_call)
-                    if receiver_info:
-                        receiver_country = receiver_info.get('country')
-                        receiver_continent = receiver_info.get('continent')
-                        receiver_adif = receiver_info.get('adif')
-                except Exception:
-                    pass
+        sender_adif, sender_country, sender_continent = lookup_country(sender_call_orig)
+        receiver_adif, receiver_country, receiver_continent = lookup_country(receiver_call_orig)
 
         # Update History (Always)
         # Tuple: (ts, band, dist, snr, sender, receiver, power, drift, s_adif, r_adif)
@@ -910,6 +934,9 @@ def process_spot(spot, direction):
 
         # Apply Spot Sensor Filtering
         allow_spot_sensor = True
+        far_country = other_country(
+            sender_call_orig, sender_adif, sender_country, receiver_adif, receiver_country
+        )
         if not ENABLE_SPOT_SENSORS:
             allow_spot_sensor = False
         else:
@@ -920,13 +947,13 @@ def process_spot(spot, direction):
                 if sender_call_orig.upper() in FILTERED_CALLS_UPPER or receiver_call_orig.upper() in FILTERED_CALLS_UPPER:
                     allow_spot_sensor = False
             if allow_spot_sensor and SPOT_FILTERED_COUNTRIES:
-                if sender_adif in FILTERED_COUNTRIES_SET or receiver_adif in FILTERED_COUNTRIES_SET:
+                if far_country & FILTERED_COUNTRIES_SET:
                     allow_spot_sensor = False
             if allow_spot_sensor and SPOT_ALLOW_CALLSIGNS:
                 if not (sender_call_orig.upper() in ALLOW_CALLS_UPPER or receiver_call_orig.upper() in ALLOW_CALLS_UPPER):
                     allow_spot_sensor = False
             if allow_spot_sensor and SPOT_ALLOW_COUNTRIES:
-                if not (sender_adif in ALLOW_COUNTRIES_SET or receiver_adif in ALLOW_COUNTRIES_SET):
+                if not far_country & ALLOW_COUNTRIES_SET:
                     allow_spot_sensor = False
 
         if DEBUG_MODE:
@@ -1047,6 +1074,8 @@ def poll_wspr_live():
         if SCRIPT_DIRECTION.lower() in ["tx", "dual"]:
             directions_to_poll.append("tx")
 
+        init_lookups()  # does nothing once it has worked
+
         # Query for more time than poll interval to ensure we catch everything
         query_minutes = max(5, (POLL_INTERVAL_SECONDS // 60) + 3)
 
@@ -1159,13 +1188,7 @@ def run_test_mode():
 
             # Get country for the remote station
             remote_call = rx_call if direction == "rx" else tx_call
-            country = "Unknown"
-            if pyhamtools_lookups_ok and callinfo:
-                try:
-                    info = callinfo.get_all(get_base_callsign(remote_call) or remote_call)
-                    country = info.get('country', 'Unknown')[:15]
-                except Exception:
-                    pass
+            country = (lookup_country(remote_call)[1] or "Unknown")[:15]
 
             print(f"{timestamp:<20} {tx_call:<12} {rx_call:<12} {band_name:<6} {snr:>5} {power:>5}dBm {distance:>6}km {country:<15}")
 

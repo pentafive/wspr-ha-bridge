@@ -2,7 +2,7 @@ FROM python:3.12-slim
 
 LABEL maintainer="pentafive"
 LABEL description="WSPRnet to Home Assistant MQTT Bridge"
-LABEL version="1.0.0"
+LABEL version="1.3.2"
 
 WORKDIR /app
 

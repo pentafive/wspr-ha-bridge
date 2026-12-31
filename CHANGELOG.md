@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.2] - 2026-12-30
+
+### Fixed
+- **The country allow and block lists never matched.** The help text asked for codes like `US`, but they were compared with DXCC entity numbers, so an allow list dropped every spot and a block list did nothing. Both now take country names or DXCC entity numbers, for example `United States, Japan, 230`. **If you entered codes, replace them:** Home Assistant logs a warning about them, and the options form no longer accepts them.
+- **The country lists look at the other station only.** Your own station is one end of every spot, so a filter on your own country would have matched everything.
+- **The global sensors dropped to 0** whenever your callsign had no recent spots. They now keep the network's figures, and are unknown while there are none (before the first successful fetch, or with global statistics switched off). Zeros already in the long-term statistics stay there. The two distances are also unknown, not 0, if the whole network has no spots.
+- **Countries stayed unknown** until a restart if the country file could not be downloaded at startup, so an allow list would have hidden every spot. The download is now tried again before every poll, in the Docker bridge as well.
+- The callsign and country lists in the options can be emptied again.
+- **Docker bridge:** `SPOT_ALLOW_COUNTRIES` and `SPOT_FILTERED_COUNTRIES` never matched either. They now work the same way. Portable stations count as the country they operate from: `EA8/DL1ABC` is in the Canary Islands, not in Germany.
+
+### Added
+- The callsign is checked during setup, before it is used in a query. `/`, `-` and `_` are allowed, as in `W1ABC/P`.
+- Tests, which also run in CI.
+
+---
+
 ## [1.3.1] - 2026-12-20
 
 ### Fixed

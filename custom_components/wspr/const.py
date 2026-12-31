@@ -3,7 +3,7 @@
 from typing import Final
 
 DOMAIN: Final = "wspr"
-VERSION: Final = "1.3.1"
+VERSION: Final = "1.3.2"
 ATTRIBUTION: Final = "Data sourced from WSPRnet via WSPR.live"
 
 # Configuration keys

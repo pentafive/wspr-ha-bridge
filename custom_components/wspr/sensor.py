@@ -39,6 +39,11 @@ class WSPRSensorEntityDescription(
     attr_fn: Callable[[WSPRData], dict[str, Any]] | None = None
 
 
+def _global(data: WSPRData, key: str) -> Any:
+    """Return a network figure, or None (unknown) while there is none."""
+    return getattr(data.global_stats, key) if data.global_stats.fetched else None
+
+
 SENSOR_DESCRIPTIONS: tuple[WSPRSensorEntityDescription, ...] = (
     WSPRSensorEntityDescription(
         key="total_spots",
@@ -188,7 +193,7 @@ SENSOR_DESCRIPTIONS: tuple[WSPRSensorEntityDescription, ...] = (
         name="Global Spots (15m)",
         icon="mdi:earth",
         state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda data: data.global_stats.total_spots,
+        value_fn=lambda data: _global(data, "total_spots"),
         attr_fn=lambda data: {
             "unique_transmitters": data.global_stats.unique_transmitters,
             "unique_receivers": data.global_stats.unique_receivers,
@@ -203,7 +208,7 @@ SENSOR_DESCRIPTIONS: tuple[WSPRSensorEntityDescription, ...] = (
         native_unit_of_measurement=UnitOfLength.KILOMETERS,
         device_class=SensorDeviceClass.DISTANCE,
         state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda data: data.global_stats.max_distance_km,
+        value_fn=lambda data: _global(data, "max_distance_km"),
     ),
     WSPRSensorEntityDescription(
         key="global_avg_distance",
@@ -212,7 +217,7 @@ SENSOR_DESCRIPTIONS: tuple[WSPRSensorEntityDescription, ...] = (
         native_unit_of_measurement=UnitOfLength.KILOMETERS,
         device_class=SensorDeviceClass.DISTANCE,
         state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda data: data.global_stats.avg_distance_km,
+        value_fn=lambda data: _global(data, "avg_distance_km"),
     ),
 )
 

@@ -16,6 +16,7 @@
     },
     "error": {
       "callsign_empty": "Callsign is required",
+      "invalid_callsign": "This does not look like a callsign. Use letters and digits, with /, - or _ if needed (e.g., W1ABC/P).",
       "cannot_connect": "Cannot connect to WSPR.live",
       "unknown": "An unknown error occurred"
     },
@@ -24,6 +25,9 @@
     }
   },
   "options": {
+    "error": {
+      "country_code": "Country codes like US or DEU don't work here. Use the country name or its DXCC entity number."
+    },
     "step": {
       "init": {
         "title": "WSPR Monitor Options",
@@ -46,8 +50,8 @@
           "band_filter": "Only include spots from selected bands (empty = all bands)",
           "callsign_allow": "Comma-separated list of callsigns to include",
           "callsign_block": "Comma-separated list of callsigns to exclude",
-          "country_allow": "Comma-separated country codes to include (e.g., US, DE, JA)",
-          "country_block": "Comma-separated country codes to exclude",
+          "country_allow": "Only include spots where the other station is in one of these: comma-separated country names or DXCC entity numbers (e.g., United States, Japan, 230). The Unique Countries sensor lists the names it has seen",
+          "country_block": "Leave out spots where the other station is in one of these: comma-separated country names or DXCC entity numbers",
           "enable_global_stats": "Fetch global WSPR network statistics"
         }
       }

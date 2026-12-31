@@ -103,7 +103,7 @@ Welcome to the WSPR HA Bridge wiki!
 - **Distance:** Min/max distance in km
 - **Bands:** Select specific bands to monitor
 - **Callsigns:** Allow/block specific callsigns
-- **Countries:** Allow/block specific DXCC entities
+- **Countries:** Allow/block spots by the other station's country, using country names or DXCC entity numbers (e.g., `United States, Japan, 230`)
 
 ### Feature Toggles
 - **Global Stats:** Enable/disable network-wide statistics
