@@ -70,12 +70,6 @@ def wspr(monkeypatch):
     live = Wspr()
 
     class Session:
-        async def __aenter__(self):
-            return self
-
-        async def __aexit__(self, *_):
-            return False
-
         @asynccontextmanager
         async def get(self, _url, params, timeout):
             rows = live.answer(params["query"])
@@ -85,7 +79,9 @@ def wspr(monkeypatch):
 
             yield SimpleNamespace(raise_for_status=lambda: None, json=body)
 
-    monkeypatch.setattr(aiohttp, "ClientSession", Session)
+    # Home Assistant's shared session, never one of our own
+    for module in (coordinator, config_flow):
+        monkeypatch.setattr(module, "async_get_clientsession", lambda _hass: Session())
     monkeypatch.setattr(coordinator, "HAS_PYHAMTOOLS", True)
     monkeypatch.setattr(coordinator.WSPRCoordinator, "_setup_dxcc", staticmethod(FakeCallinfo))
     return live

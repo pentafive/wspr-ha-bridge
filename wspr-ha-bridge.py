@@ -64,7 +64,7 @@ from config import (
 # ==============================================================================
 # --- Other Global Variables & Constants ---
 # ==============================================================================
-SCRIPT_VERSION = "1.3.2"
+SCRIPT_VERSION = "1.3.3"
 MAX_SPOT_HISTORY = 5000
 HTTP_TIMEOUT_SECONDS = 30
 HTTP_MAX_RETRIES = 3

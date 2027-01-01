@@ -9,8 +9,9 @@ from typing import Any
 import aiohttp
 import voluptuous as vol
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, OptionsFlow
-from homeassistant.core import callback
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResult
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     SelectSelector,
     SelectSelectorConfig,
@@ -55,7 +56,7 @@ DIRECTION_OPTIONS = {
 }
 
 
-async def validate_callsign(callsign: str) -> dict[str, Any]:
+async def validate_callsign(hass: HomeAssistant, callsign: str) -> dict[str, Any]:
     """Validate the callsign by checking WSPR.live."""
     callsign = callsign.upper().strip()
 
@@ -73,14 +74,13 @@ async def validate_callsign(callsign: str) -> dict[str, Any]:
     """
 
     try:
-        async with aiohttp.ClientSession() as session:
-            async with session.get(
-                WSPR_LIVE_URL,
-                params={"query": query.strip()},
-                timeout=aiohttp.ClientTimeout(total=15),
-            ) as response:
-                response.raise_for_status()
-                data = await response.json()
+        async with async_get_clientsession(hass).get(
+            WSPR_LIVE_URL,
+            params={"query": query.strip()},
+            timeout=aiohttp.ClientTimeout(total=15),
+        ) as response:
+            response.raise_for_status()
+            data = await response.json()
 
         rows = data.get("data", [])
         if rows and rows[0].get("cnt", 0) > 0:
@@ -116,7 +116,7 @@ class WSPRConfigFlow(ConfigFlow, domain=DOMAIN):
             self._abort_if_unique_id_configured()
 
             # Validate callsign
-            result = await validate_callsign(callsign)
+            result = await validate_callsign(self.hass, callsign)
 
             if "error" in result:
                 errors["base"] = result["error"]

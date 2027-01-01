@@ -14,8 +14,8 @@ Welcome to the WSPR HA Bridge wiki!
 ### Installation
 
 1. **Home Assistant integration (Recommended)**
-   - Open Settings > Marketplace, select **Add from link** and enter `https://github.com/pentafive/wspr-ha-bridge` (on Home Assistant older than 2026.11: HACS > Custom repositories, type Integration)
-   - Install "WSPR HA Bridge"
+   - Open Settings > Marketplace (Home Assistant 2026.11 or newer; on older versions, open HACS)
+   - Search for "WSPR HA Bridge" and install it
    - Restart Home Assistant if asked (HACS always needs a restart)
    - Add via Settings > Devices & Services
    - Requires Home Assistant 2024.12 or newer

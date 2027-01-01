@@ -13,6 +13,7 @@ from typing import Any
 import aiohttp
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 try:
@@ -319,6 +320,16 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
         except Exception:
             return "", "", ""
 
+    async def _async_query(self, query: str) -> dict[str, Any]:
+        """Send a query to WSPR.live and return its answer."""
+        async with async_get_clientsession(self.hass).get(
+            WSPR_LIVE_URL,
+            params={"query": query.strip()},
+            timeout=aiohttp.ClientTimeout(total=30),
+        ) as response:
+            response.raise_for_status()
+            return await response.json()
+
     async def _fetch_spots(self) -> None:
         """Fetch spots from WSPR.live."""
         self._health.total_fetches += 1
@@ -370,13 +381,7 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
             FORMAT JSON
         """
 
-        url = WSPR_LIVE_URL
-        params = {"query": query.strip()}
-
-        async with aiohttp.ClientSession() as session:
-            async with session.get(url, params=params, timeout=aiohttp.ClientTimeout(total=30)) as response:
-                response.raise_for_status()
-                data = await response.json()
+        data = await self._async_query(query)
 
         spots = []
         for row in data.get("data", []):
@@ -441,13 +446,7 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
                 WHERE time > now() - INTERVAL 15 MINUTE
                 FORMAT JSON
             """
-            url = WSPR_LIVE_URL
-            params = {"query": query.strip()}
-
-            async with aiohttp.ClientSession() as session:
-                async with session.get(url, params=params, timeout=aiohttp.ClientTimeout(total=30)) as response:
-                    response.raise_for_status()
-                    data = await response.json()
+            data = await self._async_query(query)
 
             rows = data.get("data", [])
             if rows:
@@ -471,12 +470,7 @@ class WSPRCoordinator(DataUpdateCoordinator[WSPRData]):
                 LIMIT 1
                 FORMAT JSON
             """
-            params_active = {"query": query_active.strip()}
-
-            async with aiohttp.ClientSession() as session:
-                async with session.get(url, params=params_active, timeout=aiohttp.ClientTimeout(total=30)) as response:
-                    response.raise_for_status()
-                    data_active = await response.json()
+            data_active = await self._async_query(query_active)
 
             rows_active = data_active.get("data", [])
             if rows_active:

@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.3] - 2026-12-31
+
+### Changed
+- Requests to WSPR.live use Home Assistant's shared web session, instead of opening a new one each time.
+- The README and wiki say how to find the integration in the Home Assistant Marketplace, now that it is listed there.
+
+---
+
 ## [1.3.2] - 2026-12-30
 
 ### Fixed
